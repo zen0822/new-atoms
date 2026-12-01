@@ -12,15 +12,17 @@ type CreateResult = {
   project: { id: string }
 }
 
-export const trpc = createTRPCClient({
-  links: [httpBatchLink({ url: trpcUrl })],
-}) as {
+type AtomsTrpc = {
   project: {
     create: {
       mutate: (input: { prompt: string }) => Promise<CreateResult>
     }
   }
 }
+
+export const trpc = createTRPCClient({
+  links: [httpBatchLink({ url: trpcUrl })],
+}) as unknown as AtomsTrpc
 
 export const createProject = (prompt: string) =>
   trpc.project.create.mutate({ prompt })
