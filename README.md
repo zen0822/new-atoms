@@ -368,4 +368,4 @@ cd ../client && rushx dev       # 默认真 tRPC；FE 契约 mock 用环境开�
 - 产物：Docker 镜像 `zen0822/atoms`；服务器目录 `/atoms`；`docker compose -p atoms`  
 - 与其它产品隔离：独立容器名 / 端口 / compose 项目；nginx 单独 `server_name atoms.*`  
 - MySQL：复用平台实例，库名 `atoms`（0001 migrate）  
-- 流水线：`.github/workflows/deploy-atoms.yml`（需 Secrets：`DOCKER_USERNAME` / `DOCKER_TOKEN` / `SERVER_HOST` / `SERVER_USERNAME` / `SERVER_KEY`）  
+- 流水线：`.github/workflows/deploy-atoms.yml`（Secrets 与 kun 同名：`DOCKER_USERNAME` / `DOCKER_TOKEN` / `SERVER_BAIZE_HOST` / `SERVER_BAIZE_USERNAME` / `SERVER_BAIZE_KEY`；须在本仓或 Org 共享中配置）  

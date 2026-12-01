@@ -1,5 +1,7 @@
 # 部署 atoms 客户端到 VPS（容器名 atoms，宿主机 3010，kun_net）。
-# Secrets：DOCKER_USERNAME / DOCKER_TOKEN / SERVER_HOST / SERVER_USERNAME / SERVER_KEY
+# Secrets 与 kun 部署同名：DOCKER_USERNAME / DOCKER_TOKEN /
+# SERVER_BAIZE_HOST / SERVER_BAIZE_USERNAME / SERVER_BAIZE_KEY
+# （需在本仓或 Org 共享 Secrets 中可用；GitHub 不会跨仓自动继承。）
 name: deploy-atoms
 
 on:
@@ -58,21 +60,21 @@ jobs:
       - name: Install SSH Key
         uses: shimataro/ssh-key-action@v2
         with:
-          key: ${{ secrets.SERVER_KEY }}
-          known_hosts: ${{ secrets.SERVER_HOST }}
+          key: ${{ secrets.SERVER_BAIZE_KEY }}
+          known_hosts: ${{ secrets.SERVER_BAIZE_HOST }}
 
       - name: Upload compose and start
         run: |
           ssh -o StrictHostKeyChecking=no \
-            ${{ secrets.SERVER_USERNAME }}@${{ secrets.SERVER_HOST }} \
+            ${{ secrets.SERVER_BAIZE_USERNAME }}@${{ secrets.SERVER_BAIZE_HOST }} \
             'mkdir -p /atoms /var/lock'
 
           scp -o StrictHostKeyChecking=no \
             docker/atoms/docker-compose.yml \
-            ${{ secrets.SERVER_USERNAME }}@${{ secrets.SERVER_HOST }}:/atoms/docker-compose.yml
+            ${{ secrets.SERVER_BAIZE_USERNAME }}@${{ secrets.SERVER_BAIZE_HOST }}:/atoms/docker-compose.yml
 
           ssh -o StrictHostKeyChecking=no \
-            ${{ secrets.SERVER_USERNAME }}@${{ secrets.SERVER_HOST }} \
+            ${{ secrets.SERVER_BAIZE_USERNAME }}@${{ secrets.SERVER_BAIZE_HOST }} \
             'LOCK=/var/lock/atoms-deploy.lock; flock -w 1800 "$LOCK" sh -c "
               docker network inspect kun_net >/dev/null
               cd /atoms
