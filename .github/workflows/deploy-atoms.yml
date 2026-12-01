@@ -38,9 +38,6 @@ jobs:
       - name: Ensure standalone output
         run: test -f client/.next/standalone/server.js
 
-      - name: Materialize pnpm symlinks in standalone
-        run: bash docker/atoms/materialize-standalone.sh client/.next/standalone
-
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
