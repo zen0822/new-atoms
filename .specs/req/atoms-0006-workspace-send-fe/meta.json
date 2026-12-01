@@ -1,0 +1,6 @@
+{
+  "id": "atoms-0006-workspace-send-fe",
+  "product": "atoms",
+  "baseRef": "origin/main",
+  "sddMode": "default"
+}

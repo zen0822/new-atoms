@@ -1,0 +1,6 @@
+{
+  "id": "atoms-0004-workspace-shell-fe",
+  "product": "atoms",
+  "baseRef": "origin/main",
+  "sddMode": "default"
+}

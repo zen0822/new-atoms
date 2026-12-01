@@ -1,0 +1,46 @@
+# atoms 过程契约（草案；实现时与 tRPC router 对齐）
+procedures:
+  project.create:
+    input:
+      prompt: string # 非空
+    output:
+      project: Project
+    notes:
+      - 事务内写 Project、用户 Message、助手 Message、upsert 文件
+      - 出站 chat 再 files（mock）
+
+  project.get:
+    input:
+      id: string
+    output:
+      project: Project
+    errors:
+      - NOT_FOUND
+
+  message.send:
+    input:
+      projectId: string
+      content: string # 非空
+      quote:
+        optional: true
+        fields:
+          messageId: string
+          text: string
+    output:
+      project: Project
+    notes:
+      - 复用 create 同一管道；quote 落在用户 Message
+
+models:
+  Project:
+    id: string
+    messages: Message[]
+    files: ProjectFile[]
+  Message:
+    id: string
+    role: user | assistant
+    content: string
+    quote: object | null
+  ProjectFile:
+    path: string
+    content: string

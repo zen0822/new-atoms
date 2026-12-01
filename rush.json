@@ -1,0 +1,31 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/rush/v5/rush.schema.json",
+  "rushVersion": "5.155.1",
+  "pnpmVersion": "9.10.0",
+  "nodeSupportedVersionRange": ">=20",
+  "projectFolderMaxDepth": 2,
+  "ensureConsistentVersions": true,
+  "repository": {
+    "url": "https://github.com/zen0822/new-atoms.git"
+  },
+  "eventHooks": {
+    "preRushInstall": [],
+    "postRushInstall": [],
+    "preRushBuild": [],
+    "postRushBuild": []
+  },
+  "projects": [
+    {
+      "packageName": "@atoms/components",
+      "projectFolder": "components"
+    },
+    {
+      "packageName": "@atoms/server",
+      "projectFolder": "server"
+    },
+    {
+      "packageName": "@atoms/client",
+      "projectFolder": "client"
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+# 部署 atoms 客户端到 VPS（容器名 atoms，宿主机 3010，kun_net）。
+# Secrets：DOCKER_USERNAME / DOCKER_TOKEN / SERVER_HOST / SERVER_USERNAME / SERVER_KEY
+name: deploy-atoms
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, atoms-0000-repo-scaffold]
+    paths:
+      - 'client/**'
+      - 'components/**'
+      - 'docker/atoms/**'
+      - 'rush.json'
+      - 'common/config/rush/**'
+      - '.github/workflows/deploy-atoms.yml'
+
+concurrency:
+  group: deploy-atoms
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Rush update + build client
+        run: |
+          npx --yes -p @microsoft/rush@5.155.1 rush update
+          npx --yes -p @microsoft/rush@5.155.1 rush build --to @atoms/client
+
+      - name: Ensure standalone output
+        run: test -f client/.next/standalone/server.js
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_TOKEN }}
+
+      - name: Build and push image
+        run: |
+          SHA7=$(echo "${{ github.sha }}" | cut -c1-7)
+          TAG="0.0.1-${SHA7}"
+          docker build -f docker/atoms/Dockerfile \
+            -t "zen0822/atoms:${TAG}" \
+            -t zen0822/atoms:latest .
+          docker push "zen0822/atoms:${TAG}"
+          docker push zen0822/atoms:latest
+
+      - name: Install SSH Key
+        uses: shimataro/ssh-key-action@v2
+        with:
+          key: ${{ secrets.SERVER_KEY }}
+          known_hosts: ${{ secrets.SERVER_HOST }}
+
+      - name: Upload compose and start
+        run: |
+          ssh -o StrictHostKeyChecking=no \
+            ${{ secrets.SERVER_USERNAME }}@${{ secrets.SERVER_HOST }} \
+            'mkdir -p /atoms /var/lock'
+
+          scp -o StrictHostKeyChecking=no \
+            docker/atoms/docker-compose.yml \
+            ${{ secrets.SERVER_USERNAME }}@${{ secrets.SERVER_HOST }}:/atoms/docker-compose.yml
+
+          ssh -o StrictHostKeyChecking=no \
+            ${{ secrets.SERVER_USERNAME }}@${{ secrets.SERVER_HOST }} \
+            'LOCK=/var/lock/atoms-deploy.lock; flock -w 1800 "$LOCK" sh -c "
+              docker network inspect kun_net >/dev/null
+              cd /atoms
+              docker compose -p atoms pull atoms
+              docker compose -p atoms up -d --force-recreate --no-deps atoms
+              docker image prune -f
+            "'

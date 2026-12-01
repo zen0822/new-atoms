@@ -1,0 +1,6 @@
+{
+  "id": "atoms-0001-project-create-api",
+  "product": "atoms",
+  "baseRef": "origin/main",
+  "sddMode": "default"
+}
