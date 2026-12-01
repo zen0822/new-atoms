@@ -1,0 +1,31 @@
+# atoms — 产品配置（单仓）
+name: atoms
+version: '0.1.0'
+language: typescript
+framework: next
+description: 'Atoms Demo：说 → 看 → 再改 + 划词追问；Rush 单仓 client / components / server。'
+
+rules:
+  critical:
+    - '未明确授权不得提交/推送/发布。'
+    - '密钥与 DATABASE_URL 不进仓库；用 Secrets / 本地 env。'
+    - '业务数据走真 MySQL；仅大模型出站可 mock。'
+  process:
+    - '先规格后代码：更新 req 与规划后再实现。'
+    - 'T-xxx 只写在 req/<spec-id>/plan.md；planning/tasks.md 为 req 总表。'
+    - 'req-id（atoms-NNNN）全产品唯一；验收以 tests.md 的 command 为准。'
+  preferences:
+    - '小步合入；不打断已合入的主路径演示。'
+
+ai_context:
+  - '主路径见仓库根 README §2.1；故事 A–D 见 §4。'
+  - '包：client（Next）、components（基础 UI）、server（tRPC + Prisma + LLM mock）。'
+  - '过程：project.create / project.get / message.send（可选 quote）。'
+
+team:
+  code_review_required: true
+  testing_required: true
+  documentation_required: true
+
+build:
+  command: 'rush build'

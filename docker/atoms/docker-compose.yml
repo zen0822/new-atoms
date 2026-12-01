@@ -1,0 +1,20 @@
+# atoms 客户端。须已存在外部网络 kun_net（与平台 nginx 同网，便于 atoms.redvolution.top 反代）。
+# 不启动 MySQL：复用平台已有实例，库名 atoms（0001 再建库/migrate）。
+
+services:
+  atoms:
+    container_name: atoms
+    image: zen0822/atoms:latest
+    environment:
+      - PORT=3000
+      - HOSTNAME=0.0.0.0
+    networks:
+      - kun_net
+    ports:
+      - 3010:3000
+    restart: unless-stopped
+
+networks:
+  kun_net:
+    name: kun_net
+    external: true

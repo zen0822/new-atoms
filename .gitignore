@@ -11,3 +11,13 @@ test-results/
 *.db-journal
 server/data/
 .DS_Store
+
+# Rush
+common/temp/
+common/deploy/
+**/.rush/temp/
+*.log
+.tmp/
+
+# Root tooling install (commitlint)
+/node_modules/

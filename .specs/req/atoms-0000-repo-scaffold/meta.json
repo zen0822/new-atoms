@@ -1,0 +1,6 @@
+{
+  "id": "atoms-0000-repo-scaffold",
+  "product": "atoms",
+  "baseRef": "origin/main",
+  "sddMode": "default"
+}

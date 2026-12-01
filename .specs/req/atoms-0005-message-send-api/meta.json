@@ -1,0 +1,6 @@
+{
+  "id": "atoms-0005-message-send-api",
+  "product": "atoms",
+  "baseRef": "origin/main",
+  "sddMode": "default"
+}
