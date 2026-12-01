@@ -1,13 +1,16 @@
-# atoms 过程契约（草案；实现时与 tRPC router 对齐）
+# atoms 过程契约（与 tRPC router 对齐）
 procedures:
   project.create:
     input:
-      prompt: string # 非空
+      prompt: string # 非空（trim 后 min 1）；空/空白 → BAD_REQUEST，不写库
     output:
       project: Project
+    errors:
+      - BAD_REQUEST
+      - LLM_FAILED
     notes:
-      - 事务内写 Project、用户 Message、助手 Message、upsert 文件
-      - 出站 chat 再 files（mock）
+      - 先提交 Project 与用户 Message；随后出站 chat，再写助手 Message；再出站 files 并 upsert
+      - chat / files 失败时抛 INTERNAL_SERVER_ERROR（message=LLM_FAILED）；用户消息仍可通过 project.get 查询
 
   project.get:
     input:
@@ -29,11 +32,12 @@ procedures:
     output:
       project: Project
     notes:
-      - 复用 create 同一管道；quote 落在用户 Message
+      - 复用 create 同一管道；quote 落在用户 Message（atoms-0005 / 0007）
 
 models:
   Project:
     id: string
+    createdAt: datetime
     messages: Message[]
     files: ProjectFile[]
   Message:
@@ -41,6 +45,8 @@ models:
     role: user | assistant
     content: string
     quote: object | null
+    createdAt: datetime
   ProjectFile:
     path: string
     content: string
+    updatedAt: datetime
