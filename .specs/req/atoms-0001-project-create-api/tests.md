@@ -8,7 +8,7 @@
 
 - **type**：unit  
 - **covers**：["AC-001"]  
-- **command**：`cd server && rushx test -- create-validation`（实现后改为真实 jest/vitest 路径）  
+- **command**：`cd server && rushx test -- create-validation`  
 - **Given**：空或空白 prompt  
 - **When**：调用 `project.create`  
 - **Then**：校验失败，不写库  
@@ -36,7 +36,7 @@
 - **type**：api-live  
 - **covers**：["AC-002","AC-004"]  
 - **env**：localhost-api  
-- **command**：起 server + mock:llm 后，按实现文档调用 create 再 get（路径实现时写死）  
+- **command**：`cd server && rushx mock:llm`（:4010）与 `cd server && rushx dev`（:4000）；再对本机 tRPC `project.create` / `project.get` 探活  
 - **Given**：本机服务存活  
 - **When**：create → get  
 - **Then**：返回含 messages 与 files  
@@ -48,10 +48,11 @@
 - **command**：`cd server && rushx test -- create-llm-fail`  
 - **Given**：chat mock 强制失败  
 - **When**：create  
-- **Then**：错误可区分；用户消息已落库或明确未提交策略与文档一致  
+- **Then**：错误可区分（`LLM_FAILED`）；用户消息已落库，可通过 `project.get` 查询  
 
 ## Test Runs
 
 | 日期 | 范围 | 结果 |
 | --- | --- | --- |
-| （未跑） |  |  |
+| 2026-12-02 | unit TEST-001 / 002 / 003 / 005（`rushx test -- create-validation` 等四条） | pass |
+| 2026-12-02 | api-live TEST-004：`mock:llm` :4010 + `rushx start` :4000；POST `/project.create` → GET `/project.get` | pass（含 user/assistant + `index.html`） |

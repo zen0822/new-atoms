@@ -15,12 +15,12 @@
 
 ## 任务拆解（Tasks）
 
-- [ ] T-001：Prisma schema（Project / Message / ProjectFile）+ 首次 migrate（DoD：能连库 migrate）  
-- [ ] T-002：LLM HTTP client + 本地 `mock:llm` 两接口（DoD：手动 curl 通）  
-- [ ] T-003：`project.create` 编排与事务（DoD：单测 AC-001–003）  
-- [ ] T-004：`project.get`（DoD：单测 AC-004–005）  
-- [ ] T-005：失败路径 AC-006（DoD：单测或探活记录）  
-- [ ] T-006：同步 `architecture/api.yaml`（DoD：与 router 字段一致）  
+- [x] T-001：Prisma schema（Project / Message / ProjectFile）+ 首次 migrate（DoD：能连库 migrate）  
+- [x] T-002：LLM HTTP client + 本地 `mock:llm` 两接口（DoD：手动 curl 通）  
+- [x] T-003：`project.create` 编排与事务（DoD：单测 AC-001–003）  
+- [x] T-004：`project.get`（DoD：单测 AC-004–005）  
+- [x] T-005：失败路径 AC-006（DoD：单测或探活记录）  
+- [x] T-006：同步 `architecture/api.yaml`（DoD：与 router 字段一致）  
 
 ## 风险与回滚
 
