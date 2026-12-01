@@ -1,5 +1,5 @@
-# atoms 客户端。须已存在外部网络 kun_net（与平台 nginx 同网，便于 atoms.redvolution.top 反代）。
-# 不启动 MySQL：复用平台已有实例，库名 atoms（0001 再建库/migrate）。
+# atoms 客户端 + API + LLM mock。须已存在外部网络 kun_net。
+# MySQL 复用平台 kun_mysql，库名 atoms。
 
 services:
   atoms:
@@ -12,6 +12,31 @@ services:
       - kun_net
     ports:
       - 3010:3000
+    restart: unless-stopped
+
+  atoms-api:
+    container_name: atoms-api
+    image: zen0822/atoms-api:latest
+    environment:
+      - PORT=4000
+      - DATABASE_URL=mysql://root:baize-admin-9478@kun_mysql:3306/atoms
+      - LLM_BASE_URL=http://atoms-llm:4010
+    networks:
+      - kun_net
+    ports:
+      - 4011:4000
+    restart: unless-stopped
+    depends_on:
+      - atoms-llm
+
+  atoms-llm:
+    container_name: atoms-llm
+    image: zen0822/atoms-api:latest
+    command: ['npx', 'tsx', 'src/llm/mock-server.ts']
+    environment:
+      - LLM_MOCK_PORT=4010
+    networks:
+      - kun_net
     restart: unless-stopped
 
 networks:
