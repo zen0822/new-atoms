@@ -19,6 +19,7 @@ export default defineConfig({
     env: {
       ...process.env,
       ATOMS_USE_CREATE_MOCK: '1',
+      ATOMS_USE_GET_MOCK: '1',
       NEXT_PUBLIC_TRPC_URL: '/api',
     },
   },
