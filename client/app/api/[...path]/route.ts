@@ -1,4 +1,5 @@
 import { isCreateMockEnabled, mockCreateBatchResponse } from '@/lib/create-mock'
+import { isGetMockEnabled, mockGetBatchResponse } from '@/lib/get-mock'
 
 export const dynamic = 'force-dynamic'
 
@@ -13,6 +14,13 @@ const procedurePath = (segments: string[]) => segments.join('/')
 const mockOrProxy = async (req: Request, segments: string[]) => {
   if (isCreateMockEnabled() && procedurePath(segments) === 'project.create') {
     return new Response(mockCreateBatchResponse(), {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    })
+  }
+
+  if (isGetMockEnabled() && procedurePath(segments) === 'project.get') {
+    return new Response(mockGetBatchResponse(), {
       status: 200,
       headers: { 'content-type': 'application/json' },
     })

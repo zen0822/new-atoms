@@ -8,5 +8,5 @@ test('home-create-success', async ({ page }) => {
   await page.getByLabel('一句话描述').fill('做一个计数器')
   await page.getByRole('button', { name: '提交' }).click()
   await expect(page).toHaveURL(`/p/${E2E_MOCK_PROJECT_ID}`)
-  await expect(page.getByText(`项目 ${E2E_MOCK_PROJECT_ID}`)).toBeVisible()
+  await expect(page.getByTestId('workspace-shell')).toBeVisible()
 })

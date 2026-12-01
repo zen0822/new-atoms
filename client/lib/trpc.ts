@@ -8,14 +8,40 @@ import { createTRPCClient, httpBatchLink } from '@trpc/client'
  */
 export const trpcUrl = process.env.NEXT_PUBLIC_TRPC_URL ?? '/api'
 
+export type ProjectMessage = {
+  id: string
+  role: 'user' | 'assistant'
+  content: string
+  quote: unknown
+}
+
+export type ProjectFile = {
+  path: string
+  content: string
+}
+
+export type Project = {
+  id: string
+  createdAt: string
+  messages: ProjectMessage[]
+  files: ProjectFile[]
+}
+
 type CreateResult = {
   project: { id: string }
+}
+
+type GetResult = {
+  project: Project
 }
 
 type AtomsTrpc = {
   project: {
     create: {
       mutate: (input: { prompt: string }) => Promise<CreateResult>
+    }
+    get: {
+      query: (input: { id: string }) => Promise<GetResult>
     }
   }
 }
@@ -26,3 +52,5 @@ export const trpc = createTRPCClient({
 
 export const createProject = (prompt: string) =>
   trpc.project.create.mutate({ prompt })
+
+export const getProject = (id: string) => trpc.project.get.query({ id })

@@ -1,5 +1,7 @@
 # Requirements：atoms-0004-workspace-shell-fe
 
+status: delivered
+
 ## 本 spec 类型与测试约定
 
 - **类型**：**FE**
@@ -48,12 +50,12 @@ flowchart LR
 
 ## 验收标准（Acceptance Criteria）
 
-- [ ] AC-001：路由 `/p/[projectId]` 可打开工作区壳  
-- [ ] AC-002：左侧展示 messages（真 get 或 fixture）  
-- [ ] AC-003：右侧可在「代码」「预览」间切换  
-- [ ] AC-004：预览能渲染当前 HTML 类文件内容  
-- [ ] AC-005：代码区只读  
-- [ ] AC-006：工作区一眼可辨为「左对话 + 右代码/预览」；栏宽、页签与对话/预览区密度对齐官网参考页气质（非默认未修饰浏览器控件堆叠）  
+- [x] AC-001：路由 `/p/[projectId]` 可打开工作区壳  
+- [x] AC-002：左侧展示 messages（真 get 或 fixture）  
+- [x] AC-003：右侧可在「代码」「预览」间切换  
+- [x] AC-004：预览能渲染当前 HTML 类文件内容  
+- [x] AC-005：代码区只读  
+- [x] AC-006：工作区一眼可辨为「左对话 + 右代码/预览」；栏宽、页签与对话/预览区密度对齐官网参考页气质（非默认未修饰浏览器控件堆叠）  
 
 ## 影响范围（Impact）
 
