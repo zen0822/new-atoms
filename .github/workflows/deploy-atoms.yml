@@ -1,16 +1,17 @@
-# 部署 atoms 客户端到 VPS（容器名 atoms，宿主机 3010，kun_net）。
-# Secrets 与 kun 部署同名：DOCKER_USERNAME / DOCKER_TOKEN /
+# 部署 atoms 客户端 + API + LLM mock 到 VPS。
+# 容器：atoms（Next :3000→宿主机 3010）、atoms-api（tRPC :4000）、atoms-llm（mock :4010）。
+# Secrets 与 kun 同名：DOCKER_USERNAME / DOCKER_TOKEN /
 # SERVER_BAIZE_HOST / SERVER_BAIZE_USERNAME / SERVER_BAIZE_KEY
-# （需在本仓或 Org 共享 Secrets 中可用；GitHub 不会跨仓自动继承。）
 name: deploy-atoms
 
 on:
   workflow_dispatch:
   push:
-    branches: [main, atoms-0000-repo-scaffold]
+    branches: [main]
     paths:
       - 'client/**'
       - 'components/**'
+      - 'server/**'
       - 'docker/atoms/**'
       - 'rush.json'
       - 'common/config/rush/**'
@@ -30,10 +31,11 @@ jobs:
         with:
           node-version: 22
 
-      - name: Rush update + build client
+      - name: Rush update + build client + prisma generate
         run: |
           npx --yes -p @microsoft/rush@5.155.1 rush update
           npx --yes -p @microsoft/rush@5.155.1 rush build --to @atoms/client
+          cd server && npx prisma generate
 
       - name: Ensure standalone output
         run: test -f client/.next/standalone/server.js
@@ -47,15 +49,26 @@ jobs:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_TOKEN }}
 
-      - name: Build and push image
+      - name: Build and push images
+        id: image
         run: |
-          SHA7=$(echo "${{ github.sha }}" | cut -c1-7)
+          SHA7=$(git rev-parse --short=7 HEAD)
           TAG="0.0.1-${SHA7}"
-          docker build -f docker/atoms/Dockerfile \
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "Building $(git rev-parse HEAD) as ${TAG}"
+          docker buildx build --push \
+            --provenance=false --sbom=false \
+            -f docker/atoms/Dockerfile \
             -t "zen0822/atoms:${TAG}" \
-            -t zen0822/atoms:latest .
-          docker push "zen0822/atoms:${TAG}"
-          docker push zen0822/atoms:latest
+            -t zen0822/atoms:latest \
+            .
+          docker buildx build --push \
+            --provenance=false --sbom=false \
+            -f docker/atoms/Dockerfile.api \
+            -t "zen0822/atoms-api:${TAG}" \
+            -t zen0822/atoms-api:latest \
+            .
+          test -d common/temp/node_modules/.pnpm
 
       - name: Install SSH Key
         uses: shimataro/ssh-key-action@v2
@@ -63,22 +76,29 @@ jobs:
           key: ${{ secrets.SERVER_BAIZE_KEY }}
           known_hosts: ${{ secrets.SERVER_BAIZE_HOST }}
 
-      - name: Upload compose and start
+      - name: Upload compose, migrate, start
+        env:
+          ATOMS_IMAGE_TAG: ${{ steps.image.outputs.tag }}
         run: |
           ssh -o StrictHostKeyChecking=no \
             ${{ secrets.SERVER_BAIZE_USERNAME }}@${{ secrets.SERVER_BAIZE_HOST }} \
             'mkdir -p /atoms /var/lock'
 
+          sed -e "s|zen0822/atoms:latest|zen0822/atoms:${ATOMS_IMAGE_TAG}|g" \
+              -e "s|zen0822/atoms-api:latest|zen0822/atoms-api:${ATOMS_IMAGE_TAG}|g" \
+            docker/atoms/docker-compose.yml > /tmp/atoms-docker-compose.yml
+
           scp -o StrictHostKeyChecking=no \
-            docker/atoms/docker-compose.yml \
+            /tmp/atoms-docker-compose.yml \
             ${{ secrets.SERVER_BAIZE_USERNAME }}@${{ secrets.SERVER_BAIZE_HOST }}:/atoms/docker-compose.yml
 
           ssh -o StrictHostKeyChecking=no \
             ${{ secrets.SERVER_BAIZE_USERNAME }}@${{ secrets.SERVER_BAIZE_HOST }} \
-            'LOCK=/var/lock/atoms-deploy.lock; flock -w 1800 "$LOCK" sh -c "
+            "LOCK=/var/lock/atoms-deploy.lock; flock -w 1800 \"\$LOCK\" sh -c \"
               docker network inspect kun_net >/dev/null
               cd /atoms
-              docker compose -p atoms pull atoms
-              docker compose -p atoms up -d --force-recreate --no-deps atoms
+              docker compose -p atoms pull
+              docker compose -p atoms up -d --force-recreate atoms-llm atoms-api atoms
+              docker compose -p atoms exec -T atoms-api npx prisma migrate deploy
               docker image prune -f
-            "'
+            \""
