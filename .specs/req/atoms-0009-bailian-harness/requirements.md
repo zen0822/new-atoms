@@ -1,6 +1,6 @@
 # Requirements：atoms-0009-bailian-harness
 
-status: in-progress
+status: delivered
 
 ## 本 spec 类型与测试约定
 
@@ -28,14 +28,14 @@ status: in-progress
 
 ## 验收标准（Acceptance Criteria）
 
-- [ ] AC-001：`BAILIAN_DEFAULT_MODEL` 可 env 配置；未设时 fallback `deepseek-v4.1-flash`
-- [ ] AC-002：单测注入 stub `LlmClient`，不打真网、不依赖 mock-server
-- [ ] AC-003：运行时 chat 与 files 均走百炼 chat completions（files 为第二次调用 + JSON）；缺 Key 时失败可辨
-- [ ] AC-004：出站 messages 含系统约束（localStorage 列表状态、2048 重开、既有文件上修改）
-- [ ] AC-005：deploy / compose 能把 `BAILIAN_API_KEY` 注入 atoms-api；`.env.example` 文档化变量；无 atoms-llm
-- [ ] AC-006：既有 server 单测与 client 契约端测仍绿
-- [ ] AC-007：`e2e/live` 冒烟用例存在（温度换算反模板、对话修改、待办刷新、2048 重开、get 持久化）；无 Key 时 skip 并在 tests 标明
-- [ ] AC-008：首页与工作区顶栏左侧菜单打开抽屉；`project.list` 展示工作区列表；点击进入 `/p/:id`（演示免登录列全库）
+- [x] AC-001：`BAILIAN_DEFAULT_MODEL` 可 env 配置；未设时 fallback `deepseek-v4.1-flash`
+- [x] AC-002：单测注入 stub `LlmClient`，不打真网、不依赖 mock-server
+- [x] AC-003：运行时 chat 与 files 均走百炼 chat completions（files 为第二次调用 + JSON）；缺 Key 时失败可辨
+- [x] AC-004：出站 messages 含系统约束（localStorage 列表状态、2048 重开、既有文件上修改）
+- [x] AC-005：deploy / compose 能把 `BAILIAN_API_KEY` 注入 atoms-api；`.env.example` 文档化变量；无 atoms-llm
+- [x] AC-006：既有 server 单测与 client 契约端测仍绿
+- [x] AC-007：`e2e/live` 冒烟用例存在（温度换算反模板、对话修改、待办刷新、2048 重开、get 持久化）；无 Key 时 skip 并在 tests 标明
+- [x] AC-008：首页与工作区顶栏左侧菜单打开抽屉；`project.list` 展示工作区列表；点击进入 `/p/:id`（演示免登录列全库）
 
 ## 影响范围（Impact）
 

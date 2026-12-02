@@ -12,6 +12,6 @@
 | [x] | `atoms-0006` | `atoms-0006-workspace-send-fe` | `workspace-send-fe` | M1 | 已交付 | 工作区发送与刷新 |
 | [x] | `atoms-0007` | `atoms-0007-message-quote-api` | `message-quote-api` | M1 | 已交付 | send 可选 quote；落库与 mock |
 | [x] | `atoms-0008` | `atoms-0008-quote-ask-fe` | `quote-ask-fe` | M1 | 已交付 | 划词浮层、引用条、气泡展示 |
-| [ ] | `atoms-0009` | `atoms-0009-bailian-harness` | `bailian-harness` | M1 | 开发中 | 百炼真模型接入 harness；deploy 注 Key；live 冒烟；顶栏抽屉工作区列表 |
+| [x] | `atoms-0009` | `atoms-0009-bailian-harness` | `bailian-harness` | M1 | 已交付 | 百炼真模型接入 harness；deploy 注 Key；live 冒烟；顶栏抽屉工作区列表 |
 
 说明：`project.get` 并入 `atoms-0001`，不单开 0003。工作区抽屉列表并入 0009 同分支交付（原拟 0010）。
