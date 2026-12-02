@@ -54,3 +54,11 @@
   justify-content: space-between;
   gap: 12px;
 }
+
+.quickRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}

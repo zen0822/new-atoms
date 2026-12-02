@@ -8,7 +8,11 @@ import { createProject } from '@/lib/trpc'
 
 import styles from './home.module.css'
 
-const QUICK_PROMPT = '做一个计数器'
+const QUICK_PROMPTS = [
+  { id: 'counter', label: '做一个计数器', testId: 'home-quick-counter' },
+  { id: 'game2048', label: '创建2048游戏', testId: 'home-quick-2048' },
+  { id: 'todo', label: '创建待办任务', testId: 'home-quick-todo' },
+] as const
 
 const HomeCreateForm = () => {
   const router = useRouter()
@@ -64,16 +68,21 @@ const HomeCreateForm = () => {
             onKeyDown={onKeyDown}
           />
           <div className={styles.composerFooter}>
-            <Chip
-              data-testid="home-quick-counter"
-              disabled={pending}
-              onClick={() => {
-                setPrompt(QUICK_PROMPT)
-                void submitPrompt(QUICK_PROMPT)
-              }}
-            >
-              {QUICK_PROMPT}
-            </Chip>
+            <div className={styles.quickRow} role="group" aria-label="快捷发送">
+              {QUICK_PROMPTS.map((item) => (
+                <Chip
+                  key={item.id}
+                  data-testid={item.testId}
+                  disabled={pending}
+                  onClick={() => {
+                    setPrompt(item.label)
+                    void submitPrompt(item.label)
+                  }}
+                >
+                  {item.label}
+                </Chip>
+              ))}
+            </div>
             <Button
               type="submit"
               variant="icon"

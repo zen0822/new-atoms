@@ -17,9 +17,12 @@ import {
   type Project,
 } from '@/lib/trpc'
 
+import { buildPreviewSrcDoc } from './previewSrcDoc'
 import styles from './workspace.module.css'
 
 type TabId = 'code' | 'preview'
+
+const CODE_FILE_ORDER = ['index.html', 'styles.css', 'app.js'] as const
 
 type SelectionAsk = {
   messageId: string
@@ -36,9 +39,23 @@ type WorkspaceShellProps = {
   onSend?: (content: string, quote?: MessageQuote) => Promise<void> | void
 }
 
-const htmlFile = (project: Project | null) =>
-  project?.files.find((file) => file.path === 'index.html') ??
-  project?.files.find((file) => file.path.endsWith('.html'))
+const sortedProjectFiles = (project: Project | null) => {
+  const files = project?.files ?? []
+  return [...files].sort((left, right) => {
+    const leftRank = CODE_FILE_ORDER.indexOf(
+      left.path as (typeof CODE_FILE_ORDER)[number],
+    )
+    const rightRank = CODE_FILE_ORDER.indexOf(
+      right.path as (typeof CODE_FILE_ORDER)[number],
+    )
+    const safeLeft = leftRank === -1 ? CODE_FILE_ORDER.length : leftRank
+    const safeRight = rightRank === -1 ? CODE_FILE_ORDER.length : rightRank
+    if (safeLeft !== safeRight) {
+      return safeLeft - safeRight
+    }
+    return left.path.localeCompare(right.path)
+  })
+}
 
 const messageRootFromNode = (node: Node | null): HTMLElement | null => {
   let current: Node | null = node
@@ -62,9 +79,22 @@ const WorkspaceShell = ({
   const [draft, setDraft] = useState('')
   const [composerQuote, setComposerQuote] = useState<MessageQuote | null>(null)
   const [selectionAsk, setSelectionAsk] = useState<SelectionAsk | null>(null)
+  const [activeFilePath, setActiveFilePath] = useState('index.html')
   const messagesRef = useRef<HTMLDivElement>(null)
-  const file = useMemo(() => htmlFile(project), [project])
+  const files = useMemo(() => sortedProjectFiles(project), [project])
+  const activeFile =
+    files.find((file) => file.path === activeFilePath) ?? files[0] ?? null
+  const previewSrcDoc = useMemo(() => buildPreviewSrcDoc(files), [files])
   const canSend = Boolean(onSend) && draft.trim().length > 0 && !sending && Boolean(project)
+
+  useEffect(() => {
+    if (!files.length) {
+      return
+    }
+    if (!files.some((file) => file.path === activeFilePath)) {
+      setActiveFilePath(files[0]?.path ?? 'index.html')
+    }
+  }, [files, activeFilePath])
 
   const clearSelectionAsk = () => setSelectionAsk(null)
 
@@ -293,11 +323,35 @@ const WorkspaceShell = ({
               tabTestId: 'workspace-tab-code',
               panelTestId: 'workspace-code',
               panel: (
-                <div className={styles.codeWrap}>
-                  {file ? <div className={styles.codeHeader}>{file.path}</div> : null}
-                  <pre className={styles.code}>
-                    <code className={styles.codeBody}>{file?.content ?? ''}</code>
-                  </pre>
+                <div className={styles.codeWrap} data-testid="workspace-code-files">
+                  <ul className={styles.fileTree} aria-label="项目文件">
+                    {files.map((file) => {
+                      const selected = file.path === activeFile?.path
+                      return (
+                        <li key={file.path}>
+                          <button
+                            type="button"
+                            className={`${styles.fileTreeItem} ${
+                              selected ? styles.fileTreeItemActive : ''
+                            }`}
+                            data-testid={`workspace-file-${file.path}`}
+                            aria-current={selected ? 'page' : undefined}
+                            onClick={() => setActiveFilePath(file.path)}
+                          >
+                            {file.path}
+                          </button>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                  <div className={styles.codeMain}>
+                    {activeFile ? (
+                      <div className={styles.codeHeader}>{activeFile.path}</div>
+                    ) : null}
+                    <pre className={styles.code}>
+                      <code className={styles.codeBody}>{activeFile?.content ?? ''}</code>
+                    </pre>
+                  </div>
                 </div>
               ),
             },
@@ -311,8 +365,8 @@ const WorkspaceShell = ({
                   className={styles.preview}
                   data-testid="workspace-preview"
                   title="预览"
-                  srcDoc={file?.content ?? ''}
-                  sandbox="allow-scripts"
+                  srcDoc={previewSrcDoc}
+                  sandbox="allow-scripts allow-forms"
                 />
               ),
             },
