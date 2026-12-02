@@ -8,11 +8,16 @@ import { createTRPCClient, httpBatchLink } from '@trpc/client'
  */
 export const trpcUrl = process.env.NEXT_PUBLIC_TRPC_URL ?? '/api'
 
+export type MessageQuote = {
+  messageId: string
+  text: string
+}
+
 export type ProjectMessage = {
   id: string
   role: 'user' | 'assistant'
   content: string
-  quote: unknown
+  quote: MessageQuote | null | unknown
 }
 
 export type ProjectFile = {
@@ -50,7 +55,11 @@ type AtomsTrpc = {
   }
   message: {
     send: {
-      mutate: (input: { projectId: string; content: string }) => Promise<SendResult>
+      mutate: (input: {
+        projectId: string
+        content: string
+        quote?: MessageQuote
+      }) => Promise<SendResult>
     }
   }
 }
@@ -64,5 +73,19 @@ export const createProject = (prompt: string) =>
 
 export const getProject = (id: string) => trpc.project.get.query({ id })
 
-export const sendMessage = (projectId: string, content: string) =>
-  trpc.message.send.mutate({ projectId, content })
+export const sendMessage = (
+  projectId: string,
+  content: string,
+  quote?: MessageQuote,
+) => trpc.message.send.mutate({ projectId, content, ...(quote ? { quote } : {}) })
+
+export const asMessageQuote = (value: unknown): MessageQuote | null => {
+  if (!value || typeof value !== 'object') {
+    return null
+  }
+  const record = value as { messageId?: unknown; text?: unknown }
+  if (typeof record.messageId !== 'string' || typeof record.text !== 'string') {
+    return null
+  }
+  return { messageId: record.messageId, text: record.text }
+}

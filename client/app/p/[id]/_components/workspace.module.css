@@ -28,13 +28,8 @@
   grid-row: 1;
   margin: 0;
   padding: 8px 14px;
-  color: var(--ws-muted);
   border-bottom: 1px solid var(--ws-border);
   background: var(--ws-panel);
-}
-
-.error {
-  color: #f0a8a0;
 }
 
 .chat,
@@ -51,6 +46,7 @@
 }
 
 .messages {
+  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -58,6 +54,74 @@
   min-height: 0;
   padding: 16px 18px 12px;
   overflow: auto;
+}
+
+.bubbleBody {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.quoteBlock {
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  border-left: 2px solid var(--ws-accent);
+  border-radius: 0 8px 8px 0;
+  background: rgba(124, 147, 255, 0.08);
+  color: var(--ws-muted);
+  font-size: 12.5px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.quoteAsk {
+  position: absolute;
+  z-index: 4;
+  appearance: none;
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--ws-border);
+  border-radius: 8px;
+  background: var(--ws-elevated);
+  color: var(--ws-text);
+  font: inherit;
+  font-size: 12px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+
+.quoteAsk:hover {
+  border-color: var(--ws-accent);
+}
+
+.quoteBar {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--ws-border);
+  border-radius: 10px;
+  background: var(--ws-bg);
+}
+
+.quoteBarText {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.quoteBarLabel {
+  color: var(--ws-accent);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.quoteBarBody {
+  color: var(--ws-muted);
+  font-size: 12.5px;
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 
 .composer {
@@ -80,28 +144,6 @@
   border: 0;
 }
 
-.composerInput {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 56px;
-  resize: vertical;
-  padding: 10px 12px;
-  border: 1px solid var(--ws-border);
-  border-radius: 10px;
-  background: var(--ws-bg);
-  color: var(--ws-text);
-  font: inherit;
-}
-
-.composerInput:focus {
-  outline: 1px solid var(--ws-accent);
-  border-color: var(--ws-accent);
-}
-
-.composerInput:disabled {
-  opacity: 0.65;
-}
-
 .composerActions {
   display: flex;
   align-items: center;
@@ -122,30 +164,6 @@
   font-size: 12px;
 }
 
-.composerError {
-  margin: 0;
-  color: #f0a8a0;
-  font-size: 12px;
-}
-
-.sendButton {
-  appearance: none;
-  margin: 0;
-  padding: 8px 14px;
-  border: 1px solid var(--ws-border);
-  border-radius: 8px;
-  background: var(--ws-accent);
-  color: #0c0d10;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.sendButton:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
 .row {
   display: flex;
 }
@@ -163,8 +181,6 @@
   padding: 9px 12px;
   border-radius: 12px;
   border: 1px solid transparent;
-  white-space: pre-wrap;
-  word-break: break-word;
 }
 
 .bubbleUser {
@@ -186,51 +202,6 @@
   background: var(--ws-bg);
 }
 
-.tabs {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 8px 10px;
-  background: var(--ws-panel);
-  border-bottom: 1px solid var(--ws-border);
-}
-
-.tab {
-  appearance: none;
-  margin: 0;
-  padding: 6px 12px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--ws-muted);
-  font: inherit;
-  cursor: pointer;
-}
-
-.tab:hover {
-  color: var(--ws-text);
-  background: var(--ws-elevated);
-}
-
-.tabActive {
-  color: var(--ws-text);
-  background: var(--ws-elevated);
-  border-color: var(--ws-border);
-  box-shadow: inset 0 -1px 0 var(--ws-accent);
-}
-
-.stage {
-  flex: 1;
-  min-height: 0;
-  position: relative;
-}
-
-.preview,
-.codeWrap {
-  position: absolute;
-  inset: 0;
-}
-
 .preview {
   width: 100%;
   height: 100%;
@@ -238,14 +209,10 @@
   background: #fff;
 }
 
-.hidden {
-  visibility: hidden;
-  pointer-events: none;
-}
-
 .codeWrap {
   display: flex;
   flex-direction: column;
+  height: 100%;
   min-height: 0;
   padding: 16px 18px;
   overflow: auto;

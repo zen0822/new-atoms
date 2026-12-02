@@ -1,15 +1,9 @@
 import { HomeCreateForm } from './_components/HomeCreateForm'
 
+import styles from './_components/home.module.css'
+
 const HomePage = () => (
-  <main
-    style={{
-      minHeight: '100vh',
-      display: 'grid',
-      placeItems: 'center',
-      fontFamily: 'ui-sans-serif, system-ui, sans-serif',
-      padding: 24,
-    }}
-  >
+  <main className={styles.page}>
     <HomeCreateForm />
   </main>
 )

@@ -1,5 +1,6 @@
 import { E2E_MOCK_PROJECT_ID } from '@/lib/create-mock'
 import { E2E_FIXTURE_HTML, E2E_PREVIEW_HEADING } from '@/lib/get-mock'
+import type { MessageQuote } from '@/lib/trpc'
 
 /** Marker injected into HTML after a mocked send — asserted in e2e. */
 export const E2E_SEND_MARKER = 'E2E After Send'
@@ -12,7 +13,7 @@ export const E2E_SEND_HTML = E2E_FIXTURE_HTML.replace(
 export const isSendMockEnabled = () =>
   process.env.ATOMS_USE_SEND_MOCK === '1' || process.env.ATOMS_USE_CREATE_MOCK === '1'
 
-export const mockSendBatchResponse = (content: string) =>
+export const mockSendBatchResponse = (content: string, quote?: MessageQuote | null) =>
   JSON.stringify([
     {
       result: {
@@ -37,7 +38,7 @@ export const mockSendBatchResponse = (content: string) =>
                 id: 'e2e-msg-user-2',
                 role: 'user',
                 content,
-                quote: null,
+                quote: quote ?? null,
               },
               {
                 id: 'e2e-msg-assistant-2',

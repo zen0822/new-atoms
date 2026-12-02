@@ -24,4 +24,5 @@
 
 | 日期 | 范围 | 结果 |
 | --- | --- | --- |
-| （未跑） |  |  |
+| 2026-12-02 | e2e TEST-001 `cd client && rushx test:e2e -- quote-selection` | pass |
+| 2026-12-02 | e2e TEST-002 `cd client && rushx test:e2e -- quote-send` | pass |

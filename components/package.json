@@ -7,11 +7,15 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"
-    }
+    },
+    "./styles.css": "./src/styles.css"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json --noEmit",
     "lint": "echo \"no lint yet\""
+  },
+  "dependencies": {
+    "@headlessui/react": "~2.2.0"
   },
   "peerDependencies": {
     "react": "^19.0.0",
