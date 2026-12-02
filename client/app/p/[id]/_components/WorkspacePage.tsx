@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 
-import { getProject, type Project } from '@/lib/trpc'
+import { getProject, sendMessage, type Project } from '@/lib/trpc'
 
 import { WorkspaceShell } from './WorkspaceShell'
 
@@ -13,6 +13,8 @@ type WorkspacePageProps = {
 const WorkspacePage = ({ projectId }: WorkspacePageProps) => {
   const [project, setProject] = useState<Project | null>(null)
   const [error, setError] = useState('')
+  const [sendError, setSendError] = useState('')
+  const [sending, setSending] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -36,7 +38,32 @@ const WorkspacePage = ({ projectId }: WorkspacePageProps) => {
     }
   }, [projectId])
 
-  return <WorkspaceShell project={project} error={error} />
+  const onSend = async (content: string) => {
+    if (sending) {
+      return
+    }
+    setSendError('')
+    setSending(true)
+    try {
+      const { project: next } = await sendMessage(projectId, content)
+      setProject(next)
+    } catch (cause: unknown) {
+      const message = cause instanceof Error ? cause.message : '发送失败'
+      setSendError(message || '发送失败')
+    } finally {
+      setSending(false)
+    }
+  }
+
+  return (
+    <WorkspaceShell
+      project={project}
+      error={error}
+      sending={sending}
+      sendError={sendError}
+      onSend={onSend}
+    />
+  )
 }
 
 export { WorkspacePage }

@@ -35,6 +35,10 @@ type GetResult = {
   project: Project
 }
 
+type SendResult = {
+  project: Project
+}
+
 type AtomsTrpc = {
   project: {
     create: {
@@ -42,6 +46,11 @@ type AtomsTrpc = {
     }
     get: {
       query: (input: { id: string }) => Promise<GetResult>
+    }
+  }
+  message: {
+    send: {
+      mutate: (input: { projectId: string; content: string }) => Promise<SendResult>
     }
   }
 }
@@ -54,3 +63,6 @@ export const createProject = (prompt: string) =>
   trpc.project.create.mutate({ prompt })
 
 export const getProject = (id: string) => trpc.project.get.query({ id })
+
+export const sendMessage = (projectId: string, content: string) =>
+  trpc.message.send.mutate({ projectId, content })
