@@ -76,7 +76,7 @@ jobs:
 
       - name: Install Playwright Chromium
         working-directory: client
-        run: pnpm exec playwright install --with-deps chromium
+        run: npx playwright install --with-deps chromium
 
       - name: Client e2e
         working-directory: client
