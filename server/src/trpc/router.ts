@@ -5,6 +5,11 @@ import type { AppContext } from './context.js'
 
 const t = initTRPC.context<AppContext>().create()
 
+const messageQuoteSchema = z.object({
+  messageId: z.string().min(1),
+  text: z.string().trim().min(1),
+})
+
 export const appRouter = t.router({
   project: t.router({
     create: t.procedure
@@ -34,6 +39,7 @@ export const appRouter = t.router({
         z.object({
           projectId: z.string().min(1),
           content: z.string().trim().min(1),
+          quote: messageQuoteSchema.optional(),
         }),
       )
       .mutation(async ({ ctx, input }) => {

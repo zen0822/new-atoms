@@ -1,5 +1,5 @@
 import { TRPCError } from '@trpc/server'
-import type { PrismaClient } from '@prisma/client'
+import type { PrismaClient, Prisma } from '@prisma/client'
 import { LLM_FAILED, LlmFailedError, type LlmClient } from '../llm/client.js'
 
 export type ProjectBundle = {
@@ -15,6 +15,11 @@ export type ProjectBundle = {
     path: string
     content: string
   }>
+}
+
+export type MessageQuote = {
+  messageId: string
+  text: string
 }
 
 type ChatMessage = {
@@ -81,6 +86,10 @@ function asLlmFailed(cause: unknown): TRPCError {
   })
 }
 
+function formatQuotedUserContent(content: string, quote: MessageQuote): string {
+  return `引用：\n${quote.text}\n\n${content}`
+}
+
 /** Shared create/send pipeline: chat → assistant message → files upsert. */
 async function runGenerationPipeline(
   prisma: PrismaClient,
@@ -90,6 +99,7 @@ async function runGenerationPipeline(
     chatMessages: ChatMessage[]
     instruction: string
     files: ProjectFileSnapshot[]
+    quote?: MessageQuote
   },
 ): Promise<void> {
   let assistantContent: string
@@ -114,6 +124,7 @@ async function runGenerationPipeline(
     const generated = await llm.generateFiles({
       instruction: input.instruction,
       files: input.files,
+      ...(input.quote ? { quote: input.quote } : {}),
     })
     for (const file of generated.files) {
       await prisma.projectFile.upsert({
@@ -167,7 +178,7 @@ export async function createProject(
 export async function sendMessage(
   prisma: PrismaClient,
   llm: LlmClient,
-  input: { projectId: string; content: string },
+  input: { projectId: string; content: string; quote?: MessageQuote },
 ): Promise<ProjectBundle> {
   const existing = await prisma.project.findUnique({
     where: { id: input.projectId },
@@ -181,20 +192,38 @@ export async function sendMessage(
     throw new TRPCError({ code: 'NOT_FOUND', message: 'NOT_FOUND' })
   }
 
+  let quote: MessageQuote | undefined
+  if (input.quote) {
+    const text = input.quote.text.trim()
+    if (!text) {
+      throw new TRPCError({ code: 'BAD_REQUEST', message: 'BAD_REQUEST' })
+    }
+    const target = existing.messages.find((message) => message.id === input.quote?.messageId)
+    if (!target) {
+      throw new TRPCError({ code: 'BAD_REQUEST', message: 'BAD_REQUEST' })
+    }
+    quote = { messageId: input.quote.messageId, text }
+  }
+
   await prisma.message.create({
     data: {
       projectId: input.projectId,
       role: 'user',
       content: input.content,
+      ...(quote ? { quote: quote as Prisma.InputJsonValue } : {}),
     },
   })
+
+  const userChatContent = quote
+    ? formatQuotedUserContent(input.content, quote)
+    : input.content
 
   const chatMessages: ChatMessage[] = [
     ...existing.messages.map((message) => ({
       role: message.role,
       content: message.content,
     })),
-    { role: 'user', content: input.content },
+    { role: 'user', content: userChatContent },
   ]
 
   const files: ProjectFileSnapshot[] = existing.files.map((file) => ({
@@ -206,6 +235,7 @@ export async function sendMessage(
     chatMessages,
     instruction: input.content,
     files,
+    quote,
   })
 
   return getProject(prisma, input.projectId)

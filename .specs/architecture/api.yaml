@@ -27,8 +27,8 @@ procedures:
       quote:
         optional: true
         fields:
-          messageId: string
-          text: string
+          messageId: string # 须属于本 project；否则 BAD_REQUEST
+          text: string # 非空（trim 后 min 1）
     output:
       project: Project
     errors:
@@ -36,9 +36,9 @@ procedures:
       - NOT_FOUND
       - LLM_FAILED
     notes:
-      - atoms-0005：不含 quote；复用 create 同一 runGenerationPipeline
-      - 先确认 project 存在并追加用户 Message；chat 带全量上下文；files 带当前文件 + instruction=content；再 upsert
-      - quote 字段由 atoms-0007 落地
+      - 无 quote：与 atoms-0005 兼容（复用 runGenerationPipeline）
+      - 有 quote：用户 Message.quote 落 JSON；chat 末条 user 内容为「引用原文 + 问题」；files 请求额外带 quote 字段
+      - 先确认 project 存在；校验 quote 后再追加用户 Message → chat → assistant → files upsert
 
 models:
   Project:
