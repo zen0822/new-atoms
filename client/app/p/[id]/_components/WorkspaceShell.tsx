@@ -1,6 +1,13 @@
 'use client'
 
-import { Alert, Button, Tabs, Textarea, TopProgress } from '@atoms/components'
+import {
+  Alert,
+  Button,
+  MarkdownContent,
+  Tabs,
+  Textarea,
+  TopProgress,
+} from '@atoms/components'
 import {
   useEffect,
   useMemo,
@@ -96,6 +103,17 @@ const WorkspaceShell = ({
     }
   }, [files, activeFilePath])
 
+  const messageCount = project?.messages.length ?? 0
+  const lastMessageId = project?.messages.at(-1)?.id ?? ''
+
+  useEffect(() => {
+    const root = messagesRef.current
+    if (!root) {
+      return
+    }
+    root.scrollTop = root.scrollHeight
+  }, [messageCount, lastMessageId, sending, project?.id])
+
   const clearSelectionAsk = () => setSelectionAsk(null)
 
   const syncSelectionAsk = () => {
@@ -183,9 +201,9 @@ const WorkspaceShell = ({
       return
     }
     const quote = composerQuote ?? undefined
-    await onSend(content, quote)
     setDraft('')
     setComposerQuote(null)
+    await onSend(content, quote)
   }
 
   const onComposerKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -201,8 +219,8 @@ const WorkspaceShell = ({
   return (
     <main className={styles.shell} data-testid="workspace-shell">
       <TopProgress
-        active={loading || sending}
-        label={sending ? '发送中' : '加载中'}
+        active={loading}
+        label="加载中"
         data-testid="workspace-top-progress"
       />
       {error ? (
@@ -240,11 +258,35 @@ const WorkspaceShell = ({
                       {quote.text}
                     </blockquote>
                   ) : null}
-                  <div className={styles.bubbleBody}>{message.content}</div>
+                  <div
+                    className={`${styles.bubbleBody} ${
+                      message.role === 'user' ? styles.bubbleBodyPlain : ''
+                    }`}
+                  >
+                    {message.role === 'assistant' ? (
+                      <MarkdownContent content={message.content} />
+                    ) : (
+                      message.content
+                    )}
+                  </div>
                 </div>
               </div>
             )
           })}
+
+          {sending ? (
+            <div className={`${styles.row} ${styles.rowAssistant}`}>
+              <div
+                className={`${styles.bubble} ${styles.bubbleAssistant} ${styles.bubblePending}`}
+                data-testid="message-assistant-pending"
+                aria-busy="true"
+                aria-label="生成中"
+              >
+                <span className={styles.pendingSpinner} aria-hidden />
+                <span className={styles.pendingLabel}>生成中…</span>
+              </div>
+            </div>
+          ) : null}
 
           {selectionAsk ? (
             <button
@@ -366,7 +408,7 @@ const WorkspaceShell = ({
                   data-testid="workspace-preview"
                   title="预览"
                   srcDoc={previewSrcDoc}
-                  sandbox="allow-scripts allow-forms"
+                  sandbox="allow-scripts allow-forms allow-same-origin"
                 />
               ),
             },

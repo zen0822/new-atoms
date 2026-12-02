@@ -70,6 +70,36 @@ export async function getProject(prisma: PrismaClient, id: string): Promise<Proj
   return toBundle(project)
 }
 
+export type ProjectListItem = {
+  id: string
+  createdAt: Date
+  title: string
+}
+
+/** Demo: list all projects (no auth). Title = first user message, truncated. */
+export async function listProjects(prisma: PrismaClient): Promise<ProjectListItem[]> {
+  const rows = await prisma.project.findMany({
+    orderBy: { createdAt: 'desc' },
+    include: {
+      messages: {
+        where: { role: 'user' },
+        orderBy: { createdAt: 'asc' },
+        take: 1,
+      },
+    },
+  })
+
+  return rows.map((row) => {
+    const raw = row.messages[0]?.content?.trim() || row.id
+    const title = raw.length > 48 ? `${raw.slice(0, 48)}…` : raw
+    return {
+      id: row.id,
+      createdAt: row.createdAt,
+      title,
+    }
+  })
+}
+
 async function persistAssistantAndFiles(
   prisma: PrismaClient,
   projectId: string,
@@ -104,9 +134,9 @@ async function persistAssistantAndFiles(
   }
 }
 
+/** Fast path: project + user message only (no LLM). Client then calls generate. */
 export async function createProject(
   prisma: PrismaClient,
-  llm: LlmClient,
   prompt: string,
 ): Promise<ProjectBundle> {
   const project = await prisma.$transaction(async (tx) => {
@@ -121,14 +151,87 @@ export async function createProject(
     return created
   })
 
-  const turn = await runHarnessTurn(llm, {
-    chatMessages: [{ role: 'user', content: prompt }],
-    instruction: prompt,
-    files: [],
-  })
-  await persistAssistantAndFiles(prisma, project.id, turn.assistantContent, turn.files)
-
   return getProject(prisma, project.id)
+}
+
+const generateInflight = new Map<string, Promise<ProjectBundle>>()
+
+/**
+ * Run harness for a project whose last message is still user (first turn or
+ * any pending user without assistant reply). Idempotent if already complete.
+ */
+export async function generateReply(
+  prisma: PrismaClient,
+  llm: LlmClient,
+  projectId: string,
+): Promise<ProjectBundle> {
+  const pending = generateInflight.get(projectId)
+  if (pending) {
+    return pending
+  }
+
+  const run = (async (): Promise<ProjectBundle> => {
+  const existing = await prisma.project.findUnique({
+    where: { id: projectId },
+    include: {
+      messages: { orderBy: { createdAt: 'asc' } },
+      files: { orderBy: { path: 'asc' } },
+    },
+  })
+
+  if (!existing) {
+    throw new TRPCError({ code: 'NOT_FOUND', message: 'NOT_FOUND' })
+  }
+
+  const last = existing.messages.at(-1)
+  if (!last || last.role !== 'user') {
+    return toBundle(existing)
+  }
+
+  const quoteRaw = last.quote
+  let quote: MessageQuote | undefined
+  if (quoteRaw && typeof quoteRaw === 'object') {
+    const record = quoteRaw as { messageId?: unknown; text?: unknown }
+    if (typeof record.messageId === 'string' && typeof record.text === 'string') {
+      quote = { messageId: record.messageId, text: record.text }
+    }
+  }
+
+  const userChatContent = quote
+    ? formatQuotedUserContent(last.content, quote)
+    : last.content
+
+  const prior = existing.messages.slice(0, -1)
+  const chatMessages: ChatMessage[] = [
+    ...prior.map((message) => ({
+      role: message.role,
+      content: message.content,
+    })),
+    { role: 'user', content: userChatContent },
+  ]
+
+  const files: ProjectFileSnapshot[] = existing.files.map((file) => ({
+    path: file.path,
+    content: file.content,
+  }))
+
+  const turn = await runHarnessTurn(llm, {
+    chatMessages,
+    instruction: last.content,
+    files,
+    quote,
+  })
+  await persistAssistantAndFiles(prisma, projectId, turn.assistantContent, turn.files)
+
+  return getProject(prisma, projectId)
+  })()
+
+  generateInflight.set(projectId, run)
+  try {
+    return await run
+  } finally {
+    generateInflight.delete(projectId)
+  }
 }
 
 export async function sendMessage(
@@ -173,30 +276,5 @@ export async function sendMessage(
     },
   })
 
-  const userChatContent = quote
-    ? formatQuotedUserContent(input.content, quote)
-    : input.content
-
-  const chatMessages: ChatMessage[] = [
-    ...existing.messages.map((message) => ({
-      role: message.role,
-      content: message.content,
-    })),
-    { role: 'user', content: userChatContent },
-  ]
-
-  const files: ProjectFileSnapshot[] = existing.files.map((file) => ({
-    path: file.path,
-    content: file.content,
-  }))
-
-  const turn = await runHarnessTurn(llm, {
-    chatMessages,
-    instruction: input.content,
-    files,
-    quote,
-  })
-  await persistAssistantAndFiles(prisma, input.projectId, turn.assistantContent, turn.files)
-
-  return getProject(prisma, input.projectId)
+  return generateReply(prisma, llm, input.projectId)
 }

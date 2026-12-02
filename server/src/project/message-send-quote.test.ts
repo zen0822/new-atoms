@@ -1,7 +1,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { PrismaClient } from '@prisma/client'
-import { quoteAssistantContent } from '../llm/mock-content.js'
-import { createCaller, createMockLlm, deleteProject } from '../test/helpers.js'
+import { quoteAssistantContent } from '../llm/quote-reply.js'
+import { createCaller, createMockLlm, createReadyProject, deleteProject } from '../test/helpers.js'
 
 describe('message-send-quote', () => {
   const prisma = new PrismaClient()
@@ -22,7 +22,7 @@ describe('message-send-quote', () => {
   it('persists quote and forwards quote context to chat and files', async () => {
     const { llm, bodies } = createMockLlm()
     const caller = createCaller(prisma, llm)
-    const { project: created } = await caller.project.create({ prompt: '做一个计数器' })
+    const created = await createReadyProject(caller, '做一个计数器')
     createdIds.push(created.id)
 
     const quoted = created.messages[1]

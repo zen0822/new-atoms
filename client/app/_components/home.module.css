@@ -5,7 +5,8 @@
   --home-text: #f2f3f5;
   --home-accent: #7c93ff;
   box-sizing: border-box;
-  min-height: 100vh;
+  flex: 1;
+  min-height: 0;
   display: grid;
   place-items: center;
   padding: 32px 20px;

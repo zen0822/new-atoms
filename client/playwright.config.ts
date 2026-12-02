@@ -5,6 +5,7 @@ const baseURL = `http://127.0.0.1:${port}`
 
 export default defineConfig({
   testDir: './e2e',
+  testIgnore: ['**/live/**'],
   fullyParallel: false,
   retries: 0,
   use: {
@@ -25,3 +26,4 @@ export default defineConfig({
     },
   },
 })
+

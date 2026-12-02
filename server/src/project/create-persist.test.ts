@@ -24,19 +24,28 @@ describe('create-persist', () => {
     await prisma.$disconnect()
   })
 
-  it('persists project, messages, files and calls chat then files once', async () => {
+  it('create returns user shell; generate persists assistant + files', async () => {
     const { llm, counts } = createMockLlm()
     const caller = createCaller(prisma, llm)
     const prompt = '做一个计数器'
 
-    const { project } = await caller.project.create({ prompt })
-    createdIds.push(project.id)
+    const { project: shell } = await caller.project.create({ prompt })
+    createdIds.push(shell.id)
+
+    expect(counts.chat).toBe(0)
+    expect(counts.files).toBe(0)
+    expect(shell.messages).toHaveLength(1)
+    expect(shell.messages[0]?.role).toBe('user')
+    expect(shell.messages[0]?.content).toBe(prompt)
+    expect(shell.files).toHaveLength(0)
+
+    const { project } = await caller.project.generate({ id: shell.id })
 
     expect(counts.chat).toBe(1)
     expect(counts.files).toBe(1)
 
     const stored = await prisma.project.findUnique({
-      where: { id: project.id },
+      where: { id: shell.id },
       include: {
         messages: { orderBy: { createdAt: 'asc' } },
         files: true,

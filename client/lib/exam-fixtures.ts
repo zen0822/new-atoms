@@ -1,4 +1,4 @@
-/** FE contract fixtures for exam quick prompts (e2e). Markers match server mock-content. */
+/** FE contract fixtures for exam quick prompts (e2e / ATOMS_USE_*_MOCK). */
 
 export type ExamAppKind = 'counter' | 'game2048' | 'todo'
 

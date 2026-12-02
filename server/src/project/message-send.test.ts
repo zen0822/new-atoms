@@ -5,6 +5,7 @@ import {
   MOCK_FILES,
   createCaller,
   createMockLlm,
+  createReadyProject,
   deleteProject,
 } from '../test/helpers.js'
 
@@ -47,7 +48,7 @@ describe('message-send', () => {
   it('appends user+assistant, upserts files, and sends context to both mocks', async () => {
     const { llm, counts, bodies } = createMockLlm()
     const caller = createCaller(prisma, llm)
-    const { project: created } = await caller.project.create({ prompt: '做一个计数器' })
+    const created = await createReadyProject(caller, '做一个计数器')
     createdIds.push(created.id)
 
     const beforeChat = counts.chat

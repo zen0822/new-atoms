@@ -4,3 +4,10 @@
 /* Scan app + shared UI package for class names. */
 @source "../../components/src/**/*.{ts,tsx}";
 @source "./**/*.{ts,tsx}";
+@source "../node_modules/streamdown/dist/*.js";
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
