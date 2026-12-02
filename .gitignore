@@ -22,3 +22,5 @@ common/deploy/
 
 # Root tooling install (commitlint)
 /node_modules/
+
+*.tsbuildinfo

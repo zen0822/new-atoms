@@ -1,6 +1,7 @@
-import { isCreateMockEnabled, mockCreateBatchResponse } from '@/lib/create-mock'
+import { E2E_MOCK_PROJECT_ID, isCreateMockEnabled, mockCreateBatchResponse } from '@/lib/create-mock'
 import { isGetMockEnabled, mockGetBatchResponse } from '@/lib/get-mock'
 import { isSendMockEnabled, mockSendBatchResponse } from '@/lib/send-mock'
+import type { MessageQuote } from '@/lib/trpc'
 
 export const dynamic = 'force-dynamic'
 
@@ -12,23 +13,34 @@ type RouteContext = {
 
 const procedurePath = (segments: string[]) => segments.join('/')
 
-const readBatchContent = async (req: Request): Promise<string> => {
-  const raw = await req.text()
-  try {
-    const parsed = JSON.parse(raw) as unknown
-    if (Array.isArray(parsed)) {
-      const first = parsed[0] as { content?: unknown } | undefined
-      return typeof first?.content === 'string' ? first.content : ''
+type BatchRecord = Record<string, unknown>
+
+const firstBatchRecord = (parsed: unknown): BatchRecord | undefined => {
+  if (Array.isArray(parsed)) {
+    return parsed[0] as BatchRecord | undefined
+  }
+  if (parsed && typeof parsed === 'object') {
+    const record = parsed as Record<string, unknown>
+    const nested = record['0']
+    if (nested && typeof nested === 'object') {
+      return nested as BatchRecord
     }
-    if (parsed && typeof parsed === 'object') {
-      const record = parsed as Record<string, { content?: unknown }>
-      const first = record['0'] ?? Object.values(record)[0]
-      if (typeof first?.content === 'string') {
-        return first.content
-      }
-      if ('content' in record && typeof record.content === 'string') {
-        return record.content
-      }
+    return record
+  }
+  return undefined
+}
+
+const projectIdFromGetRequest = (req: Request): string => {
+  const input = new URL(req.url).searchParams.get('input')
+  if (!input) {
+    return ''
+  }
+  try {
+    const parsed = JSON.parse(input) as unknown
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      const batch = parsed as Record<string, { id?: unknown }>
+      const first = batch['0'] ?? (parsed as { id?: unknown })
+      return typeof first?.id === 'string' ? first.id : ''
     }
   } catch {
     // fall through
@@ -36,31 +48,50 @@ const readBatchContent = async (req: Request): Promise<string> => {
   return ''
 }
 
+type SendBatchInput = {
+  projectId: string
+  content: string
+  quote?: MessageQuote
+}
+
+const readSendBatchInput = (parsed: unknown): SendBatchInput => {
+  const first = firstBatchRecord(parsed)
+  const content = typeof first?.content === 'string' ? first.content : ''
+  const projectId = typeof first?.projectId === 'string' ? first.projectId : ''
+  const quoteRaw = first?.quote
+  let quote: MessageQuote | undefined
+  if (quoteRaw && typeof quoteRaw === 'object') {
+    const q = quoteRaw as { messageId?: unknown; text?: unknown }
+    if (typeof q.messageId === 'string' && typeof q.text === 'string') {
+      quote = { messageId: q.messageId, text: q.text }
+    }
+  }
+  return { projectId, content, quote }
+}
+
 const mockOrProxy = async (req: Request, segments: string[]) => {
-  if (isCreateMockEnabled() && procedurePath(segments) === 'project.create') {
+  const procedure = procedurePath(segments)
+
+  if (isCreateMockEnabled() && procedure === 'project.create') {
     return new Response(mockCreateBatchResponse(), {
       status: 200,
       headers: { 'content-type': 'application/json' },
     })
   }
 
-  if (isGetMockEnabled() && procedurePath(segments) === 'project.get') {
-    return new Response(mockGetBatchResponse(), {
-      status: 200,
-      headers: { 'content-type': 'application/json' },
-    })
-  }
-
-  if (isSendMockEnabled() && procedurePath(segments) === 'message.send') {
-    const content = await readBatchContent(req)
-    return new Response(mockSendBatchResponse(content.trim() || '（空）'), {
-      status: 200,
-      headers: { 'content-type': 'application/json' },
-    })
+  // Only fixture the e2e project id — real /p/:cuid must hit the API.
+  if (isGetMockEnabled() && procedure === 'project.get') {
+    const id = projectIdFromGetRequest(req)
+    if (!id || id === E2E_MOCK_PROJECT_ID) {
+      return new Response(mockGetBatchResponse(), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      })
+    }
   }
 
   const url = new URL(req.url)
-  const dest = `${API_UPSTREAM}/${procedurePath(segments)}${url.search}`
+  const dest = `${API_UPSTREAM}/${procedure}${url.search}`
   const headers = new Headers()
   const contentType = req.headers.get('content-type')
   if (contentType) {
@@ -68,8 +99,30 @@ const mockOrProxy = async (req: Request, segments: string[]) => {
   }
 
   const init: RequestInit = { method: req.method, headers }
+  let rawBody: string | undefined
   if (req.method !== 'GET' && req.method !== 'HEAD') {
-    init.body = await req.text()
+    rawBody = await req.text()
+    init.body = rawBody
+  }
+
+  if (isSendMockEnabled() && procedure === 'message.send') {
+    const parsed = rawBody ? (() => {
+      try {
+        return JSON.parse(rawBody) as unknown
+      } catch {
+        return undefined
+      }
+    })() : undefined
+    const input = readSendBatchInput(parsed)
+    if (!input.projectId || input.projectId === E2E_MOCK_PROJECT_ID) {
+      return new Response(
+        mockSendBatchResponse(input.content.trim() || '（空）', input.quote),
+        {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        },
+      )
+    }
   }
 
   const upstream = await fetch(dest, init)

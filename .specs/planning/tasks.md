@@ -11,6 +11,6 @@
 | [x] | `atoms-0005` | `atoms-0005-message-send-api` | `message-send-api` | M1 | 已交付 | message.send + 落库；复用管道 |
 | [x] | `atoms-0006` | `atoms-0006-workspace-send-fe` | `workspace-send-fe` | M1 | 已交付 | 工作区发送与刷新 |
 | [x] | `atoms-0007` | `atoms-0007-message-quote-api` | `message-quote-api` | M1 | 已交付 | send 可选 quote；落库与 mock |
-| [ ] | `atoms-0008` | `atoms-0008-quote-ask-fe` | `quote-ask-fe` | M1 | 待开发 | 划词浮层、引用条、气泡展示 |
+| [ ] | `atoms-0008` | `atoms-0008-quote-ask-fe` | `quote-ask-fe` | M1 | 开发中 | 划词浮层、引用条、气泡展示 |
 
 说明：`project.get` 并入 `atoms-0001`，不单开 0003。

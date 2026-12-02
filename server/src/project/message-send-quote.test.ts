@@ -1,11 +1,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { PrismaClient } from '@prisma/client'
-import {
-  MOCK_ASSISTANT_CONTENT,
-  createCaller,
-  createMockLlm,
-  deleteProject,
-} from '../test/helpers.js'
+import { quoteAssistantContent } from '../llm/mock-content.js'
+import { createCaller, createMockLlm, deleteProject } from '../test/helpers.js'
 
 describe('message-send-quote', () => {
   const prisma = new PrismaClient()
@@ -50,7 +46,9 @@ describe('message-send-quote', () => {
       messageId: quoted!.id,
       text: quoteText,
     })
-    expect(project.messages[3]?.content).toBe(MOCK_ASSISTANT_CONTENT)
+    expect(project.messages[3]?.content).toBe(quoteAssistantContent(quoteText))
+    expect(project.files[0]?.content).toContain(quoteText)
+    expect(project.files[0]?.content).toContain('已按引用更新')
 
     const { project: again } = await caller.project.get({ id: created.id })
     expect(again.messages[2]?.quote).toEqual({

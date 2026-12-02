@@ -1,0 +1,56 @@
+.page {
+  --home-bg: #0b0c0f;
+  --home-panel: #17181c;
+  --home-border: #2c3038;
+  --home-text: #f2f3f5;
+  --home-accent: #7c93ff;
+  box-sizing: border-box;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 32px 20px;
+  background:
+    radial-gradient(1200px 600px at 50% -10%, rgba(124, 147, 255, 0.16), transparent 55%),
+    var(--home-bg);
+  color: var(--home-text);
+  font-family: system-ui, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC',
+    sans-serif;
+}
+
+.stack {
+  width: min(720px, 100%);
+  display: grid;
+  gap: 18px;
+  justify-items: stretch;
+}
+
+.headline {
+  margin: 0;
+  text-align: center;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+}
+
+.form {
+  display: grid;
+  gap: 12px;
+}
+
+.composer {
+  display: grid;
+  gap: 12px;
+  padding: 16px 16px 12px;
+  border: 1px solid var(--home-border);
+  border-radius: 28px;
+  background: var(--home-panel);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+}
+
+.composerFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}

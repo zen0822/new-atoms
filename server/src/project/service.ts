@@ -1,6 +1,15 @@
 import { TRPCError } from '@trpc/server'
 import type { PrismaClient, Prisma } from '@prisma/client'
-import { LLM_FAILED, LlmFailedError, type LlmClient } from '../llm/client.js'
+import type { LlmClient } from '../llm/client.js'
+import {
+  formatQuotedUserContent,
+  runHarnessTurn,
+  type ChatMessage,
+  type MessageQuote,
+  type ProjectFileSnapshot,
+} from '../harness/index.js'
+
+export type { MessageQuote }
 
 export type ProjectBundle = {
   id: string
@@ -15,21 +24,6 @@ export type ProjectBundle = {
     path: string
     content: string
   }>
-}
-
-export type MessageQuote = {
-  messageId: string
-  text: string
-}
-
-type ChatMessage = {
-  role: 'user' | 'assistant'
-  content: string
-}
-
-type ProjectFileSnapshot = {
-  path: string
-  content: string
 }
 
 function toBundle(project: {
@@ -59,6 +53,7 @@ function toBundle(project: {
   }
 }
 
+/** Read path only — never calls harness / LLM (no replay). */
 export async function getProject(prisma: PrismaClient, id: string): Promise<ProjectBundle> {
   const project = await prisma.project.findUnique({
     where: { id },
@@ -75,43 +70,12 @@ export async function getProject(prisma: PrismaClient, id: string): Promise<Proj
   return toBundle(project)
 }
 
-function asLlmFailed(cause: unknown): TRPCError {
-  if (cause instanceof TRPCError) {
-    return cause
-  }
-  return new TRPCError({
-    code: 'INTERNAL_SERVER_ERROR',
-    message: LLM_FAILED,
-    cause: cause instanceof LlmFailedError ? cause : new LlmFailedError(LLM_FAILED, { cause }),
-  })
-}
-
-function formatQuotedUserContent(content: string, quote: MessageQuote): string {
-  return `引用：\n${quote.text}\n\n${content}`
-}
-
-/** Shared create/send pipeline: chat → assistant message → files upsert. */
-async function runGenerationPipeline(
+async function persistAssistantAndFiles(
   prisma: PrismaClient,
-  llm: LlmClient,
   projectId: string,
-  input: {
-    chatMessages: ChatMessage[]
-    instruction: string
-    files: ProjectFileSnapshot[]
-    quote?: MessageQuote
-  },
+  assistantContent: string,
+  files: ProjectFileSnapshot[],
 ): Promise<void> {
-  let assistantContent: string
-  try {
-    const chat = await llm.chatCompletions({
-      messages: input.chatMessages,
-    })
-    assistantContent = chat.content
-  } catch (cause) {
-    throw asLlmFailed(cause)
-  }
-
   await prisma.message.create({
     data: {
       projectId,
@@ -120,32 +84,23 @@ async function runGenerationPipeline(
     },
   })
 
-  try {
-    const generated = await llm.generateFiles({
-      instruction: input.instruction,
-      files: input.files,
-      ...(input.quote ? { quote: input.quote } : {}),
-    })
-    for (const file of generated.files) {
-      await prisma.projectFile.upsert({
-        where: {
-          projectId_path: {
-            projectId,
-            path: file.path,
-          },
-        },
-        create: {
+  for (const file of files) {
+    await prisma.projectFile.upsert({
+      where: {
+        projectId_path: {
           projectId,
           path: file.path,
-          content: file.content,
         },
-        update: {
-          content: file.content,
-        },
-      })
-    }
-  } catch (cause) {
-    throw asLlmFailed(cause)
+      },
+      create: {
+        projectId,
+        path: file.path,
+        content: file.content,
+      },
+      update: {
+        content: file.content,
+      },
+    })
   }
 }
 
@@ -166,11 +121,12 @@ export async function createProject(
     return created
   })
 
-  await runGenerationPipeline(prisma, llm, project.id, {
+  const turn = await runHarnessTurn(llm, {
     chatMessages: [{ role: 'user', content: prompt }],
     instruction: prompt,
     files: [],
   })
+  await persistAssistantAndFiles(prisma, project.id, turn.assistantContent, turn.files)
 
   return getProject(prisma, project.id)
 }
@@ -200,7 +156,10 @@ export async function sendMessage(
     }
     const target = existing.messages.find((message) => message.id === input.quote?.messageId)
     if (!target) {
-      throw new TRPCError({ code: 'BAD_REQUEST', message: 'BAD_REQUEST' })
+      throw new TRPCError({
+        code: 'BAD_REQUEST',
+        message: 'QUOTE_MESSAGE_NOT_FOUND',
+      })
     }
     quote = { messageId: input.quote.messageId, text }
   }
@@ -231,12 +190,13 @@ export async function sendMessage(
     content: file.content,
   }))
 
-  await runGenerationPipeline(prisma, llm, input.projectId, {
+  const turn = await runHarnessTurn(llm, {
     chatMessages,
     instruction: input.content,
     files,
     quote,
   })
+  await persistAssistantAndFiles(prisma, input.projectId, turn.assistantContent, turn.files)
 
   return getProject(prisma, input.projectId)
 }

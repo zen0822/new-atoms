@@ -3,8 +3,8 @@ import { createLlmClient, type LlmClient } from '../llm/client.js'
 import {
   MOCK_ASSISTANT_CONTENT,
   MOCK_FILES,
-  mockChatCompletionsBody,
-  mockFilesBody,
+  chatCompletionsBodyFor,
+  filesBodyFor,
 } from '../llm/mock-content.js'
 import { appRouter } from '../trpc/router.js'
 
@@ -44,7 +44,7 @@ export function createMockLlm(options: MockFetchOptions = {}): {
       if (options.failChat) {
         return new Response(JSON.stringify({ error: 'chat failed' }), { status: 500 })
       }
-      return new Response(JSON.stringify(mockChatCompletionsBody), {
+      return new Response(JSON.stringify(chatCompletionsBodyFor(parsedBody)), {
         status: 200,
         headers: { 'content-type': 'application/json' },
       })
@@ -56,7 +56,7 @@ export function createMockLlm(options: MockFetchOptions = {}): {
       if (options.failFiles) {
         return new Response(JSON.stringify({ error: 'files failed' }), { status: 500 })
       }
-      return new Response(JSON.stringify(mockFilesBody), {
+      return new Response(JSON.stringify(filesBodyFor(parsedBody)), {
         status: 200,
         headers: { 'content-type': 'application/json' },
       })

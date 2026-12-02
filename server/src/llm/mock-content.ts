@@ -42,3 +42,82 @@ export const mockChatCompletionsBody = {
 export const mockFilesBody = {
   files: MOCK_FILES,
 }
+
+const escapeHtml = (value: string) =>
+  value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+
+const lastUserContent = (body: unknown): string => {
+  const messages = (body as { messages?: Array<{ role?: string; content?: unknown }> }).messages
+  if (!Array.isArray(messages)) {
+    return ''
+  }
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    const message = messages[index]
+    if (message?.role === 'user' && typeof message.content === 'string') {
+      return message.content
+    }
+  }
+  return ''
+}
+
+/** Quote text from files `quote.text`, or from chat user content `引用：\\n…\\n\\n`. */
+export const extractQuoteText = (body: unknown): string => {
+  const quoteText = (body as { quote?: { text?: unknown } }).quote?.text
+  if (typeof quoteText === 'string' && quoteText.trim()) {
+    return quoteText.trim()
+  }
+
+  const content = lastUserContent(body)
+  const matched = content.match(/^引用：\n([\s\S]*?)\n\n/)
+  return matched?.[1]?.trim() ?? ''
+}
+
+export const quoteAssistantContent = (quoteText: string) =>
+  `已按你引用的原文更新了页面：「${quoteText}」。`
+
+export const quoteIndexHtml = (quoteText: string) => `<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>Atoms quote update</title>
+  </head>
+  <body>
+    <h1>已按引用更新</h1>
+    <p>引用原文：${escapeHtml(quoteText)}</p>
+  </body>
+</html>
+`
+
+export const chatCompletionsBodyFor = (request: unknown) => {
+  const quoteText = extractQuoteText(request)
+  if (!quoteText) {
+    return mockChatCompletionsBody
+  }
+  return {
+    ...mockChatCompletionsBody,
+    choices: [
+      {
+        index: 0,
+        message: {
+          role: 'assistant',
+          content: quoteAssistantContent(quoteText),
+        },
+        finish_reason: 'stop',
+      },
+    ],
+  }
+}
+
+export const filesBodyFor = (request: unknown) => {
+  const quoteText = extractQuoteText(request)
+  if (!quoteText) {
+    return mockFilesBody
+  }
+  return {
+    files: [{ path: 'index.html', content: quoteIndexHtml(quoteText) }],
+  }
+}

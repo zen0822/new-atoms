@@ -1,6 +1,6 @@
 import type { CSSProperties, FC } from 'react'
 
-import styles from './TopProgress.module.css'
+import { cx } from './cx'
 
 type TopProgressProps = {
   /** When false, render nothing. Default true. */
@@ -31,14 +31,20 @@ const TopProgress: FC<TopProgressProps> = ({
 
   return (
     <div
-      className={[styles.root, className].filter(Boolean).join(' ')}
+      className={cx(
+        'pointer-events-none absolute top-0 right-0 left-0 z-[3] h-0.5 overflow-hidden',
+        className,
+      )}
       role="progressbar"
       aria-busy="true"
       aria-label={label}
       data-testid={testId}
       style={{ background: trackColor, ...style }}
     >
-      <div className={styles.bar} style={{ background: color }} />
+      <div
+        className="h-full w-[35%] [animation:atoms-top-progress-slide_1.1s_ease-in-out_infinite]"
+        style={{ background: color }}
+      />
     </div>
   )
 }

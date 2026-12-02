@@ -4,8 +4,8 @@ Atoms Demo：用一句话说想要的应用，在工作区里看到预览与代�
 
 | 项 | 链接 |
 | --- | --- |
-| 在线访问 | https://atoms.redvolution.top （脚手架；业务主路径随 0001+） |
-| 本仓库 | https://github.com/zen0822/new-atoms |
+| 在线访问 | <https://atoms.redvolution.top> （脚手架；业务主路径随 0001+） |
+| 本仓库 | <https://github.com/zen0822/new-atoms> |
 
 打开即可用，无需注册。
 
@@ -34,7 +34,6 @@ Atoms Demo：用一句话说想要的应用，在工作区里看到预览与代�
 | **AC** | Acceptance Criteria，验收条件：这条需求怎样算做完、可勾选核对 |
 | **req / spec-id** | 一条可独立开工的需求；目录名如 `atoms-0001-…`，通常与 git 分支名一致 |
 | **T-xxx** | `plan.md` 里的实现任务编号（先列做什么，再写码） |
-| **`command`** | `tests.md` 里一条可复制执行的验收命令；跑通即该项通过 |
 | **verify** | 按本条 req 的 `command` 做验收（不另编一套复现步骤） |
 | **`.specs`** | 仓库内放规划与需求文档的目录（`planning/`、`req/` 等） |
 | **代理** | 按仓库文档写代码、跑测的 AI 助手；范围由人与 AC 约束 |
@@ -44,14 +43,12 @@ Atoms Demo：用一句话说想要的应用，在工作区里看到预览与代�
 | **冒烟** | 部署后快速点一遍主路径，确认没挂 |
 | **CI** | 持续集成：推送后自动跑测试；常与合并、部署衔接 |
 | **mock** | 用可控假服务代替真实依赖；本 Demo 主要假「大模型出站」 |
-| **契约 mock** | 前端临时假接口，便于 API 未就绪时并行；线上关闭，不充当持久化验收 |
-| **夹具（fixture）** | 测试或并行开发用的固定假数据/假响应 |
 | **FE / API** | 前端需求 / 接口与服务端需求 |
+| **Harness** | 夹在产品 API 与大模型出站之间的薄编排壳（对齐 baize/xiezhi 思路的自研极简版）：统一 create/send 双出站（chat/files）、引用上下文拼装；`get` 只读库不重放。本 Demo **不做**额度 assert/settle |
 | **SSR** | 服务端渲染：首屏 HTML 在服务端生成，相对纯浏览器渲染更利首屏与安全边界 |
 | **Rush** | 单仓多包的安装与编排工具（本仓：`client` / `components` / `server`） |
 | **tRPC / Prisma** | 端到端类型化 API；TypeScript 向的数据库访问与迁移 |
 | **Secrets** | CI/服务器上的密钥配置，不进公开仓库 |
-| **upsert** | 有则更新、无则插入（本 Demo 按项目 + 文件路径写生成文件） |
 
 ---
 
@@ -61,19 +58,19 @@ Atoms Demo：用一句话说想要的应用，在工作区里看到预览与代�
 
 **主路径**
 
-1. 首页输入一句话 → 进入工作区  
-2. 左边对话，右边可在「代码 / 预览」间切换  
-3. 再发一句 → 预览与代码随之变化  
-4. 刷新同一链接 → 对话与文件仍在  
-5. 划词 → 出现「追问这段」→ 发出后可见引用，回复与文件对准引用  
-6. 全程无登录  
+1. 首页输入一句话 → 进入工作区
+2. 左边对话，右边可在「代码 / 预览」间切换
+3. 再发一句 → 预览与代码随之变化
+4. 刷新同一链接 → 对话与文件仍在
+5. 划词 → 出现「追问这段」→ 发出后可见引用，回复与文件对准引用
+6. 全程无登录
 
 **本次不涉及**
 
-- Team Mode、八个角色、计划审批、消息排队、中途停止、版本回滚  
-- 预览点选元素、主题系统、可写代码编辑器、打包下载  
-- 把生成页面再 Publish 成另一个公网地址、自定义域名与证书  
-- 登录、Atoms Cloud、密钥管理、GitHub / Supabase 等集成、SEO / 投放、积分账单  
+- Team Mode、八个角色、计划审批、消息排队、中途停止、版本回滚
+- 预览点选元素、主题系统、可写代码编辑器、打包下载
+- 把生成页面再 Publish 成另一个公网地址、自定义域名与证书
+- 登录、Atoms Cloud、密钥管理、GitHub / Supabase 等集成、SEO / 投放、积分账单
 
 ### 2.2 验收口径
 
@@ -95,7 +92,7 @@ Atoms Demo：用一句话说想要的应用，在工作区里看到预览与代�
 | 产物 | 说明 | 位置 |
 | --- | --- | --- |
 | 可测 Demo | 免登录走通 §2.1 主路径 | README 顶栏「在线访问」 |
-| 源码 | 公开仓库 | https://github.com/zen0822/new-atoms |
+| 源码 | 公开仓库 | <https://github.com/zen0822/new-atoms> |
 | 说明文档 | 背景、主路径、验收、实现与部署约定 | 本 README |
 | 自测记录 | 按 §2.2 点通的结果；各 req `tests.md` / CI 绿 | Actions 与各 req 通过记录 |
 
@@ -105,8 +102,6 @@ Atoms Demo：用一句话说想要的应用，在工作区里看到预览与代�
 
 ### 3.1 总策略
 
-一人时间盒闭环。代理靠仓库里的文字办事，不靠聊天临时吩咐；人定范围、拍合入，以 `.specs` 的 AC 与 `tests.md` 的 `command` 为准。
-
 整体节奏：先拆分需求 → 做技术选型 → 落清每条需求边界（AC / 不做）→ 通过 skill 执行代理策略落地 → 单测与端测循环把关 → 每条 req 收尾时再谈合并与部署。不跳步：没有边界不写码，没有验证不合并。
 
 #### 3.1.1 需求怎么摆
@@ -115,62 +110,74 @@ Atoms Demo：用一句话说想要的应用，在工作区里看到预览与代�
 
 均在 `.specs/` 下：
 
-- `planning/todo.md` — 未定想法  
-- `planning/tasks.md` — 已定需求总表  
-- `planning/roadmap.md` — 本版挑哪些、里程碑完成标准  
-- `req/<spec-id>/` — 单条需求（如 `atoms-0001-…`）；分支名对齐 spec-id  
-  - `requirements.md`：验收条件（AC）  
-  - `plan.md`：实现任务（T-xxx）  
-  - `tests.md`：带 `command` 的测试（验收只跑这些）  
+- `planning/todo.md` — 未定想法
+- `planning/tasks.md` — 已定需求总表
+- `planning/roadmap.md` — 本版挑哪些、里程碑完成标准
+- `req/<spec-id>/` — 单条需求（如 `atoms-0001-…`）；分支名对齐 spec-id
+  - `requirements.md`：验收条件（AC）
+  - `plan.md`：实现任务（T-xxx）
+  - `tests.md`：带 `command` 的测试（验收只跑这些）
 
-据此保证：未定不进总表；开干有唯一目录；测什么在开工前就写死，不靠事后回忆。  
+据此保证：未定不进总表；开干有唯一目录；测什么在开工前就写死，不靠事后回忆。
 
 #### 3.1.2 怎么管代理
 
 代理没有产品记忆，单靠「聊完就写」容易越界、难复验。所以用五层叠加约束：里层能自动拦的拦掉，外层用文字定范围，最后人拍板——不是五套平行流程，而是同一条需求从写到上线都要过的闸。
 
-- **代码库**：模型与接口形状先定死，明显不合法的状态写不进去  
-- **静态检查**：类型、lint、单测、CI，拦住一批低级错  
-- **验证**：本条 `tests.md` 的 `command` + 主路径冒烟；合入看验证物，不只看 diff  
-- **文字**：仓库规则 + AC，决定落点和范围（主力；代理开干前先读这些）  
-- **人审**：没说不提交；「可以合了」才收尾  
+- **代码库**：模型与接口形状先定死，明显不合法的状态写不进去
+- **静态检查**：类型、lint、单测、CI，拦住一批低级错
+- **验证**：本条 `tests.md` 的 `command` + 主路径冒烟；合入看验证物，不只看 diff
+- **文字**：仓库规则 + AC，决定落点和范围（主力；代理开干前先读这些）
+- **人审**：没说不提交；「可以合了」才收尾
 
 据此保证三件事：
 
-- **可测试**：每条需求开工时就有可跑的 `command`，不是写完再补故事  
-- **可信任**：业务走真库与真 API；第三方模型可 mock，但验收不拿夹具冒充交付  
-- **可发布**：CI 绿才部署；部署后按 §2.2 冒烟，结果进 §2.3 自测；密钥不进仓  
+- **可测试**：每条需求开工时就有可跑的 `command`，不是写完再补故事
+- **可信任**：业务走真库与真 API；第三方模型可 mock，但验收不拿夹具冒充交付
+- **可发布**：CI 绿才部署；部署后按 §2.2 冒烟，结果进 §2.3 自测；密钥不进仓
 
 #### 3.1.3 落地顺序
 
-- 先打通「开项目 → 工作区见首轮」  
-- 再加「再发一句」「划词追问」  
-- 交什么见 §2.3；不做见 §2.1  
-- CI / 部署：推送触发 Actions，部署到 VPS 容器 `atoms`（:3010，入 `kun_net`）；对外 **https://atoms.redvolution.top**  
-- MySQL 复用平台已有实例，库名 `atoms`（不新拉 MySQL 镜像）；migrate 与业务 API 见 0001+  
-- 密钥进 Secrets / 服务器 env，不进仓；§2.3 四行齐才算整包交付  
+- 先打通「开项目 → 工作区见首轮」
+- 再加「再发一句」「划词追问」
+- 交什么见 §2.3；不做见 §2.1
+- CI / 部署：**PR** 跑 `.github/workflows/test.yml`（server 单测 + client 端测）；**合入 `main` 后**由 `deploy-atoms` 部署到 VPS 容器 `atoms`（:3010，入 `kun_net`）；对外 **<https://atoms.redvolution.top>**
+- MySQL 复用平台已有实例，库名 `atoms`（不新拉 MySQL 镜像）；migrate 与业务 API 见 0001+
+- 密钥进 Secrets / 服务器 env，不进仓；§2.3 四行齐才算整包交付
 
 ### 3.2 需求怎么进代码
 
 按 §3.1.1 开条后：
 
-- 故事 A–D 定顺序 → 每个故事再拆 API / FE req（见 §4）  
-- 落码只动本 req 的 AC；verify 只跑该条 `command`；合入前勾 AC、更新 tasks  
-- API：单测 create / get / send / quote 落库；大模型基地址指 mock  
-- FE：端测主路径；API 未就绪可开契约 mock，合进演示前改打真 API  
-- 合入标准：本条 AC 勾完、`command` 全绿、不打断已合入的主路径演示  
+- 故事 A–D 定顺序 → 每个故事再拆 API / FE req（见 §4）
+- 落码只动本 req 的 AC；verify 只跑该条 `command`；合入前勾 AC、更新 tasks
+- API：单测 create / get / send / quote 落库；大模型基地址指 mock
+- FE：端测主路径；API 未就绪可开契约 mock，合进演示前改打真 API
+- 合入标准：本条 AC 勾完、`command` 全绿、不打断已合入的主路径演示
 
-### 3.3 出站与数据边界
+### 3.3 大模型 Agent Harness
 
-业务 API 与 MySQL 走真链路；只把大模型出站收成两个 HTTP mock，结果仍写真库。FE 契约 mock 仅并行/CI 用，线上关；持久化看库，不看夹具。
+夹在业务 API（`create` / `send`）与大模型出站之间，对齐 baize（xiezhi agent）思路的 **极简自研实现**（`server/src/harness`）。产品过程与模型 HTTP 解耦。
 
-主路径同一条管道：
+当前阶段只保「说 → 看 → 再改」与划词主路径，**刻意不做**完整 agent 环（多步工具、策略编排）以及安全、额度、配额等治理能力——不是忽略，而是按演示与交付节奏做的取舍；后续有硬需求再加。
 
-1. `create`：写用户消息 → chat mock → 写助手消息 → files mock → upsert 文件 → 进工作区  
-2. `get`：读库，左右栏展示 messages / files  
-3. `send`（可带 `quote`）：复用上款；刷新只 `get`，不重放模型  
+**怎么运作**
 
-模型失败时，已写入的用户消息仍可查或可提示重试，避免页面显示成功、库里没有。
+1. **统一回合**：create / send 都经 harness 出站，不在 router 里直接打模型
+2. **双出站**：仅 `chat` → `files` 两个 HTTP（`LLM_BASE_URL`，可指 mock）；mock 只假模型，不假 MySQL
+3. **引用拼装**：send 带 `quote` 时，harness 入参侧把「引用原文 + 问题」折进 chat，并把 `quote` 带给 files
+4. **读不重放**：`get` 只读库，**永不**进 harness / 出站
+
+**解决什么**
+
+| 问题 | 做法 |
+| --- | --- |
+| 模型出口散落 | 只允许 harness 调 chat/files |
+| 划词上下文丢/乱 | quote 拼装固定在 harness 回合入参 |
+| 刷新重复烧模型 | get 只读；真库为会话真源 |
+| 上游可换 | 换 `LLM_BASE_URL`；业务库与 tRPC 不变 |
+
+业务 API 与 MySQL 走真链路。FE 契约 mock 仅并行/CI；线上关。持久化验收看库，不看夹具。模型失败时，已写入的用户消息仍可查或可提示重试。
 
 ---
 
@@ -292,18 +299,18 @@ req 序号自 `atoms-0000`（仓脚手架）起；规格在 `.specs/req/`（`pro
 
 一次发送（故事 A / C / D 的 API 共用）：
 
-1. 写用户 `Message`（D 时带 `quote`）  
-2. `chat/completions` → 写助手 `Message`  
-3. `files` → 按 `projectId + path` upsert  
-4. 返回整包 Project → UI 刷新  
+1. 写用户 `Message`（D 时带 `quote`）
+2. `chat/completions` → 写助手 `Message`
+3. `files` → 按 `projectId + path` upsert
+4. 返回整包 Project → UI 刷新
 
 ### 建议排期（可并行）
 
-1. `0004` FE 壳（fixture）∥ `0001` API create（含 get）  
-2. `0002` FE 接 create  
-3. `0005` API send → `0006` FE send  
-4. `0007` API quote → `0008` FE 划词  
-5. 各 req verify → 更新同一域名部署 → 冒烟  
+1. `0004` FE 壳（fixture）∥ `0001` API create（含 get）
+2. `0002` FE 接 create
+3. `0005` API send → `0006` FE send
+4. `0007` API quote → `0008` FE 划词
+5. 各 req verify → 更新同一域名部署 → 冒烟
 
 M1 将上述 req 全部勾成已交付后，§2.1 主路径才算收齐。
 
@@ -320,13 +327,14 @@ M1 将上述 req 全部勾成已交付后，§2.1 主路径才算收齐。
 | **运行时** | **Node**<br>利：同语言；适合编排写库 + 两次出站 HTTP<br>弊：CPU 密集不如 Go | Go<br>利：高并发、单二进制<br>弊：与 React/tRPC 分语言，契约成本翻倍 | Python<br>利：模型脚本生态近<br>弊：与 Next 分栈 | **Node**<br>与 Next、tRPC、Prisma 同语言；一人在时间盒内闭环 |
 | **ORM** | **Prisma**<br>利：生成 TS 类型；迁移清晰<br>弊：抽象有学习面 | 手写 SQL<br>利：无抽象泄漏<br>弊：样板与注入面靠纪律 | 其他 ORM<br>利：各有生态<br>弊：与本栈文档统一性不如 Prisma | **Prisma**<br>schema 即文档；参数化，少直接拼 SQL |
 | **模型出口** | 真调用上游<br>利：效果最真<br>弊：密钥与 CI 不稳定 | 同进程假函数<br>利：实现最短<br>弊：换真模型易改服务代码 | **独立 mock 两个 HTTP**<br>利：形状接近第三方；可分别单测<br>弊：多一个 mock 进程 | **独立 mock**<br>仅 mock 大模型出站；业务 MySQL/tRPC 不 mock；chat 与 files 协议不同；只换 `LLM_BASE_URL` |
+| **样式 + UI** | **Tailwind + Headless UI**，皮在 `@atoms/components`<br>利：无障碍交互原语现成；视觉完全自控；与 Next App Router 合拍<br>弊：要自己画皮、组件包要管 Tailwind 扫描入口 | shadcn/ui（Radix + Tailwind 拷源码）<br>利：组件起步快<br>弊：默认视觉与「自研组件包」边界易糊 | DaisyUI / 现成主题<br>利：类名即组件<br>弊：模板感强、难收进 `@atoms/components` 契约 | **Tailwind + Headless UI → `@atoms/components`**<br>`client` 只组页；可复用交互与样式进组件包 |
 | **可测链接托管** | GitHub Pages（`*.github.io`）<br>利：静态托管省事<br>弊：无服务端进程与数据库，否决 | 纯前端 PaaS<br>利：链接与 HTTPS 省事<br>弊：MySQL/长进程要外挂，边界碎 | **自有 VPS + 独立子域**<br>利：与其它产品 vhost 隔离；可跑 Node / 复用平台 MySQL<br>弊：要 DNS + nginx server_name | **自有 VPS + `atoms.redvolution.top`**<br>容器名 `atoms`、宿主机 3010、网络 `kun_net`；库名 `atoms` 复用已有 MySQL，不新拉镜像 |
 
-对外入口：**https://atoms.redvolution.top**。主机、SSH、镜像仓库与日后 `DATABASE_URL` 放在本仓 GitHub Actions Secrets 与服务器 env，不进仓库。
+对外入口：**<https://atoms.redvolution.top**。主机、SSH、镜像仓库与日后> `DATABASE_URL` 放在本仓 GitHub Actions Secrets 与服务器 env，不进仓库。
 
 ### 选定结果：Rush 单仓 + Next 全家桶
 
-Rush 管 `client` / `components` / `server`；Next → tRPC → Prisma → 出站 HTTP。基础 UI 进 `components`，业务页只在 `client`。同一套 TypeScript 串起存取与两次模型请求。
+Rush 管 `client` / `components` / `server`；Next → tRPC → Prisma → 出站 HTTP。基础 UI（Tailwind 皮 + Headless 行为）进 `components`，业务页只在 `client`。同一套 TypeScript 串起存取与两次模型请求。
 
 ---
 
@@ -364,8 +372,10 @@ cd ../client && rushx dev       # 默认真 tRPC；FE 契约 mock 用环境开�
 
 ### 7.2 部署约定
 
-- 域名：`https://atoms.redvolution.top`  
-- 产物：Docker 镜像 `zen0822/atoms`；服务器目录 `/atoms`；`docker compose -p atoms`  
-- 与其它产品隔离：独立容器名 / 端口 / compose 项目；nginx 单独 `server_name atoms.*`  
-- MySQL：复用平台实例，库名 `atoms`（0001 migrate）  
-- 流水线：`.github/workflows/deploy-atoms.yml`（Secrets 与 kun 同名：`DOCKER_USERNAME` / `DOCKER_TOKEN` / `SERVER_BAIZE_HOST` / `SERVER_BAIZE_USERNAME` / `SERVER_BAIZE_KEY`；须在本仓或 Org 共享中配置）  
+- 域名：`https://atoms.redvolution.top`
+- 产物：Docker 镜像 `zen0822/atoms`；服务器目录 `/atoms`；`docker compose -p atoms`
+- 与其它产品隔离：独立容器名 / 端口 / compose 项目；nginx 单独 `server_name atoms.*`
+- MySQL：复用平台实例，库名 `atoms`（0001 migrate）
+- 流水线：
+  - **测试（仅 PR）**：`.github/workflows/test.yml` — server Vitest（MySQL service）+ client Playwright 端测
+  - **部署（push `main` / 手动）**：`.github/workflows/deploy-atoms.yml`（Secrets 与 kun 同名：`DOCKER_USERNAME` / `DOCKER_TOKEN` / `SERVER_BAIZE_HOST` / `SERVER_BAIZE_USERNAME` / `SERVER_BAIZE_KEY`；须在本仓或 Org 共享中配置）

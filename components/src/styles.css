@@ -1,0 +1,9 @@
+/* Shared keyframes for @atoms/components (imported by client globals). */
+@keyframes atoms-top-progress-slide {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(340%);
+  }
+}

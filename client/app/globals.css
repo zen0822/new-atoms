@@ -1,0 +1,6 @@
+@import 'tailwindcss/index.css';
+@import '@atoms/components/styles.css';
+
+/* Scan app + shared UI package for class names. */
+@source "../../components/src/**/*.{ts,tsx}";
+@source "./**/*.{ts,tsx}";

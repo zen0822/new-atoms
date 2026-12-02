@@ -1,9 +1,14 @@
 'use client'
 
+import { Alert, Button, Chip, Textarea } from '@atoms/components'
 import { useRouter } from 'next/navigation'
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type KeyboardEvent } from 'react'
 
 import { createProject } from '@/lib/trpc'
+
+import styles from './home.module.css'
+
+const QUICK_PROMPT = '做一个计数器'
 
 const HomeCreateForm = () => {
   const router = useRouter()
@@ -12,16 +17,16 @@ const HomeCreateForm = () => {
   const [pending, setPending] = useState(false)
   const canSubmit = prompt.trim().length > 0 && !pending
 
-  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    if (!prompt.trim()) {
+  const submitPrompt = async (raw: string) => {
+    const next = raw.trim()
+    if (!next || pending) {
       return
     }
 
     setError('')
     setPending(true)
     try {
-      const { project } = await createProject(prompt.trim())
+      const { project } = await createProject(next)
       router.push(`/p/${project.id}`)
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : '创建失败'
@@ -30,37 +35,62 @@ const HomeCreateForm = () => {
     }
   }
 
+  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    await submitPrompt(prompt)
+  }
+
+  const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) {
+      return
+    }
+    event.preventDefault()
+    event.currentTarget.form?.requestSubmit()
+  }
+
   return (
-    <form
-      onSubmit={onSubmit}
-      style={{
-        display: 'grid',
-        justifyItems: 'center',
-        gap: 12,
-        width: 'min(480px, 100%)',
-      }}
-    >
-      <input
-        aria-label="一句话描述"
-        placeholder="一句话描述…"
-        value={prompt}
-        onChange={(event) => setPrompt(event.target.value)}
-        style={{
-          width: '100%',
-          boxSizing: 'border-box',
-          padding: '10px 12px',
-          fontSize: 16,
-        }}
-      />
-      <button type="submit" disabled={!canSubmit}>
-        {pending ? '提交中…' : '提交'}
-      </button>
-      {error ? (
-        <p role="alert" data-testid="home-error" style={{ margin: 0, color: '#b42318' }}>
-          {error}
-        </p>
-      ) : null}
-    </form>
+    <div className={styles.stack}>
+      <h1 className={styles.headline}>准备好今天就发布了吗？</h1>
+      <form className={styles.form} onSubmit={onSubmit} data-testid="home-create-form">
+        <div className={styles.composer}>
+          <Textarea
+            variant="plain"
+            aria-label="一句话描述"
+            placeholder="一句话描述…"
+            rows={3}
+            value={prompt}
+            disabled={pending}
+            onChange={(event) => setPrompt(event.target.value)}
+            onKeyDown={onKeyDown}
+          />
+          <div className={styles.composerFooter}>
+            <Chip
+              data-testid="home-quick-counter"
+              disabled={pending}
+              onClick={() => {
+                setPrompt(QUICK_PROMPT)
+                void submitPrompt(QUICK_PROMPT)
+              }}
+            >
+              {QUICK_PROMPT}
+            </Chip>
+            <Button
+              type="submit"
+              variant="icon"
+              aria-label="提交"
+              disabled={!canSubmit}
+            >
+              {pending ? '…' : '↑'}
+            </Button>
+          </div>
+        </div>
+        {error ? (
+          <Alert data-testid="home-error" className="text-center">
+            {error}
+          </Alert>
+        ) : null}
+      </form>
+    </div>
   )
 }
 
