@@ -33,7 +33,7 @@
 
 - **type**：api-live  
 - **covers**：["AC-002"]  
-- **command**：本机 create → send(quote) → get  
+- **command**：`cd server && rushx mock:llm`（:4010）与 `cd server && rushx start`（:4000）；再对本机 tRPC `project.create` → `message.send`(带 quote) → `project.get` 探活  
 - **Given**：服务存活  
 - **When**：探活  
 - **Then**：get 中用户消息带 quote  
@@ -42,4 +42,7 @@
 
 | 日期 | 范围 | 结果 |
 | --- | --- | --- |
-| （未跑） |  |  |
+| 2026-12-02 | unit TEST-001 `cd server && rushx test -- message-send-no-quote` | pass |
+| 2026-12-02 | unit TEST-002 `cd server && rushx test -- message-send-quote` | pass |
+| 2026-12-02 | unit TEST-003 `cd server && rushx test -- message-send-quote-invalid` | pass |
+| 2026-12-02 | api-live TEST-004：create → send(quote) → get | pass（用户消息带 quote） |

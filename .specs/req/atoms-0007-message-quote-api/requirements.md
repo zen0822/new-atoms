@@ -1,5 +1,7 @@
 # Requirements：atoms-0007-message-quote-api
 
+status: delivered
+
 ## 本 spec 类型与测试约定
 
 - **类型**：**API**
@@ -22,11 +24,11 @@
 
 ## 验收标准（Acceptance Criteria）
 
-- [ ] AC-001：无 quote 时行为与 0005 兼容  
-- [ ] AC-002：有 quote 时用户 Message 存 quote；get 可读回  
-- [ ] AC-003：chat mock 请求含引用原文与用户问题  
-- [ ] AC-004：quote.messageId 不存在或 text 空 → 校验失败  
-- [ ] AC-005：files 出站带上引用相关上下文（至少字段存在，mock 可固定响应）  
+- [x] AC-001：无 quote 时行为与 0005 兼容  
+- [x] AC-002：有 quote 时用户 Message 存 quote；get 可读回  
+- [x] AC-003：chat mock 请求含引用原文与用户问题  
+- [x] AC-004：quote.messageId 不存在或 text 空 → 校验失败  
+- [x] AC-005：files 出站带上引用相关上下文（至少字段存在，mock 可固定响应）  
 
 ## 影响范围（Impact）
 
