@@ -4,11 +4,11 @@
 
 | 勾选 | req-id | spec-id | slug | 里程碑 | 状态 | 摘要 |
 | --- | --- | --- | --- | --- | --- | --- |
-| [ ] | `atoms-0000` | `atoms-0000-repo-scaffold` | `repo-scaffold` | M1 | 开发中 | Rush + client/components/server 可编译壳 |
-| [ ] | `atoms-0001` | `atoms-0001-project-create-api` | `project-create-api` | M1 | 待开发 | Prisma + create/get；编排两 LLM mock |
-| [ ] | `atoms-0002` | `atoms-0002-home-create-fe` | `home-create-fe` | M1 | 待开发 | 首页提交 → create → `/p/:id` |
+| [x] | `atoms-0000` | `atoms-0000-repo-scaffold` | `repo-scaffold` | M1 | 已交付 | Rush + client/components/server 可编译壳 |
+| [x] | `atoms-0001` | `atoms-0001-project-create-api` | `project-create-api` | M1 | 已交付 | Prisma + create/get；编排两 LLM mock |
+| [x] | `atoms-0002` | `atoms-0002-home-create-fe` | `home-create-fe` | M1 | 已交付 | 首页提交 → create → `/p/:id` |
 | [x] | `atoms-0004` | `atoms-0004-workspace-shell-fe` | `workspace-shell-fe` | M1 | 已交付 | 工作区左右栏；代码/预览；接 get；外观对齐官网 chat/Editor |
-| [ ] | `atoms-0005` | `atoms-0005-message-send-api` | `message-send-api` | M1 | 待开发 | message.send + 落库；复用管道 |
+| [x] | `atoms-0005` | `atoms-0005-message-send-api` | `message-send-api` | M1 | 已交付 | message.send + 落库；复用管道 |
 | [ ] | `atoms-0006` | `atoms-0006-workspace-send-fe` | `workspace-send-fe` | M1 | 待开发 | 工作区发送与刷新 |
 | [ ] | `atoms-0007` | `atoms-0007-message-quote-api` | `message-quote-api` | M1 | 待开发 | send 可选 quote；落库与 mock |
 | [ ] | `atoms-0008` | `atoms-0008-quote-ask-fe` | `quote-ask-fe` | M1 | 待开发 | 划词浮层、引用条、气泡展示 |
