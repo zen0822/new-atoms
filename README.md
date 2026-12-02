@@ -141,7 +141,7 @@ Atoms Demo：用一句话说想要的应用，在工作区里看到预览与代�
 - 先打通「开项目 → 工作区见首轮」
 - 再加「再发一句」「划词追问」
 - 交什么见 §2.3；不做见 §2.1
-- CI / 部署：推送触发 Actions，部署到 VPS 容器 `atoms`（:3010，入 `kun_net`）；对外 **<https://atoms.redvolution.top>**
+- CI / 部署：**PR** 跑 `.github/workflows/test.yml`（server 单测 + client 端测）；**合入 `main` 后**由 `deploy-atoms` 部署到 VPS 容器 `atoms`（:3010，入 `kun_net`）；对外 **<https://atoms.redvolution.top>**
 - MySQL 复用平台已有实例，库名 `atoms`（不新拉 MySQL 镜像）；migrate 与业务 API 见 0001+
 - 密钥进 Secrets / 服务器 env，不进仓；§2.3 四行齐才算整包交付
 
@@ -376,4 +376,6 @@ cd ../client && rushx dev       # 默认真 tRPC；FE 契约 mock 用环境开�
 - 产物：Docker 镜像 `zen0822/atoms`；服务器目录 `/atoms`；`docker compose -p atoms`
 - 与其它产品隔离：独立容器名 / 端口 / compose 项目；nginx 单独 `server_name atoms.*`
 - MySQL：复用平台实例，库名 `atoms`（0001 migrate）
-- 流水线：`.github/workflows/deploy-atoms.yml`（Secrets 与 kun 同名：`DOCKER_USERNAME` / `DOCKER_TOKEN` / `SERVER_BAIZE_HOST` / `SERVER_BAIZE_USERNAME` / `SERVER_BAIZE_KEY`；须在本仓或 Org 共享中配置）
+- 流水线：
+  - **测试（仅 PR）**：`.github/workflows/test.yml` — server Vitest（MySQL service）+ client Playwright 端测
+  - **部署（push `main` / 手动）**：`.github/workflows/deploy-atoms.yml`（Secrets 与 kun 同名：`DOCKER_USERNAME` / `DOCKER_TOKEN` / `SERVER_BAIZE_HOST` / `SERVER_BAIZE_USERNAME` / `SERVER_BAIZE_KEY`；须在本仓或 Org 共享中配置）

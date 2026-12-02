@@ -21,6 +21,7 @@
 - [x] T-004：端测划词主路径（DoD：e2e）  
 - [x] T-005：抽出薄 harness（双出站 + quote 拼装；README §3.3）  
 - [x] T-006：Tailwind + Headless UI；`@atoms/components` 封装 Button / Textarea / Alert / Chip / Tabs；TopProgress 改 Tailwind；首页与工作区改用组件包  
+- [x] T-007：PR 门禁 `.github/workflows/test.yml`（server 单测 + client 端测；仅 `pull_request`）；README 写清与 deploy 分流  
 
 ## 风险与回滚
 

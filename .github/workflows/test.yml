@@ -1,0 +1,83 @@
+# PR 门禁：server 单测（真 MySQL service）+ client 端测（契约 mock）。
+# 仅 pull_request；部署仍由 deploy-atoms（push main）负责。
+name: test
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'client/**'
+      - 'components/**'
+      - 'server/**'
+      - 'rush.json'
+      - 'common/config/rush/**'
+      - '.github/workflows/test.yml'
+
+concurrency:
+  group: test-pr-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: unit (server)
+    runs-on: ubuntu-24.04
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: atoms
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+    env:
+      DATABASE_URL: mysql://root:root@127.0.0.1:3306/atoms
+      LLM_BASE_URL: http://127.0.0.1:4010
+      TZ: Asia/Shanghai
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Rush update
+        run: npx --yes -p @microsoft/rush@5.155.1 rush update
+
+      - name: Prisma generate + migrate
+        working-directory: server
+        run: |
+          npx prisma generate
+          npx prisma migrate deploy
+
+      - name: Server unit tests
+        working-directory: server
+        run: npx --yes -p @microsoft/rush@5.155.1 rushx test
+
+  e2e:
+    name: e2e (client)
+    runs-on: ubuntu-24.04
+    env:
+      TZ: Asia/Shanghai
+      CI: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Rush update
+        run: npx --yes -p @microsoft/rush@5.155.1 rush update
+
+      - name: Install Playwright Chromium
+        working-directory: client
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Client e2e
+        working-directory: client
+        run: npx --yes -p @microsoft/rush@5.155.1 rushx test:e2e

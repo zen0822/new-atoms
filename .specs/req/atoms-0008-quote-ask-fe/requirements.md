@@ -52,7 +52,8 @@ Composer: ┌引用原文┐ 问题…  (发送)
 
 - `client/`：消息气泡、划词浮层、Composer 引用条  
 - `server/src/harness/`：薄 agent harness（双出站 + quote 拼装；无额度）  
-- 根 README §3.3：Harness 说明  
+- `.github/workflows/test.yml`：PR 阶段单测 + 端测门禁  
+- 根 README §3.3：Harness 说明；§7.2 CI / 部署分流  
 
 ## 对应验收
 
