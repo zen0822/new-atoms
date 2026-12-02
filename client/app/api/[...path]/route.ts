@@ -1,5 +1,6 @@
 import { isCreateMockEnabled, mockCreateBatchResponse } from '@/lib/create-mock'
 import { isGetMockEnabled, mockGetBatchResponse } from '@/lib/get-mock'
+import { isSendMockEnabled, mockSendBatchResponse } from '@/lib/send-mock'
 
 export const dynamic = 'force-dynamic'
 
@@ -11,6 +12,30 @@ type RouteContext = {
 
 const procedurePath = (segments: string[]) => segments.join('/')
 
+const readBatchContent = async (req: Request): Promise<string> => {
+  const raw = await req.text()
+  try {
+    const parsed = JSON.parse(raw) as unknown
+    if (Array.isArray(parsed)) {
+      const first = parsed[0] as { content?: unknown } | undefined
+      return typeof first?.content === 'string' ? first.content : ''
+    }
+    if (parsed && typeof parsed === 'object') {
+      const record = parsed as Record<string, { content?: unknown }>
+      const first = record['0'] ?? Object.values(record)[0]
+      if (typeof first?.content === 'string') {
+        return first.content
+      }
+      if ('content' in record && typeof record.content === 'string') {
+        return record.content
+      }
+    }
+  } catch {
+    // fall through
+  }
+  return ''
+}
+
 const mockOrProxy = async (req: Request, segments: string[]) => {
   if (isCreateMockEnabled() && procedurePath(segments) === 'project.create') {
     return new Response(mockCreateBatchResponse(), {
@@ -21,6 +46,14 @@ const mockOrProxy = async (req: Request, segments: string[]) => {
 
   if (isGetMockEnabled() && procedurePath(segments) === 'project.get') {
     return new Response(mockGetBatchResponse(), {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    })
+  }
+
+  if (isSendMockEnabled() && procedurePath(segments) === 'message.send') {
+    const content = await readBatchContent(req)
+    return new Response(mockSendBatchResponse(content.trim() || '（空）'), {
       status: 200,
       headers: { 'content-type': 'application/json' },
     })

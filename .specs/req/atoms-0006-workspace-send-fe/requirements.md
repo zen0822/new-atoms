@@ -1,5 +1,7 @@
 # Requirements：atoms-0006-workspace-send-fe
 
+status: delivered
+
 ## 本 spec 类型与测试约定
 
 - **类型**：**FE**
@@ -41,10 +43,10 @@ flowchart LR
 
 ## 验收标准（Acceptance Criteria）
 
-- [ ] AC-001：空内容不可发送  
-- [ ] AC-002：发送成功后左侧出现新 user/assistant 消息  
-- [ ] AC-003：预览或代码随返回 files 更新  
-- [ ] AC-004：发送中有加载/禁用态，避免重复连点导致混乱（最小可用即可）  
+- [x] AC-001：空内容不可发送  
+- [x] AC-002：发送成功后左侧出现新 user/assistant 消息  
+- [x] AC-003：预览或代码随返回 files 更新  
+- [x] AC-004：发送中有加载/禁用态，避免重复连点导致混乱（最小可用即可）  
 
 ## 影响范围（Impact）
 
