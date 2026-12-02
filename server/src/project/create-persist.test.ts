@@ -49,8 +49,14 @@ describe('create-persist', () => {
     expect(stored?.messages[0]?.content).toBe(prompt)
     expect(stored?.messages[1]?.role).toBe('assistant')
     expect(stored?.messages[1]?.content).toBe(MOCK_ASSISTANT_CONTENT)
-    expect(stored?.files.some((file) => file.path === 'index.html')).toBe(true)
-    expect(stored?.files[0]?.content).toBe(MOCK_FILES[0]?.content)
+    expect(stored?.files.map((file) => file.path).sort()).toEqual(
+      MOCK_FILES.map((file) => file.path).sort(),
+    )
+    for (const expected of MOCK_FILES) {
+      expect(stored?.files.find((file) => file.path === expected.path)?.content).toBe(
+        expected.content,
+      )
+    }
 
     expect(project.messages).toHaveLength(2)
     expect(project.files.some((file) => file.path === 'index.html')).toBe(true)

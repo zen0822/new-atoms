@@ -30,23 +30,55 @@ const firstBatchRecord = (parsed: unknown): BatchRecord | undefined => {
   return undefined
 }
 
-const projectIdFromGetRequest = (req: Request): string => {
+const unwrapTrpcData = (value: unknown): Record<string, unknown> | undefined => {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return undefined
+  }
+  const record = value as Record<string, unknown>
+  if (record.json && typeof record.json === 'object' && !Array.isArray(record.json)) {
+    return record.json as Record<string, unknown>
+  }
+  return record
+}
+
+const projectIdsFromGetRequest = (req: Request): string[] => {
   const input = new URL(req.url).searchParams.get('input')
   if (!input) {
-    return ''
+    return ['']
   }
   try {
     const parsed = JSON.parse(input) as unknown
-    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-      const batch = parsed as Record<string, { id?: unknown }>
-      const first = batch['0'] ?? (parsed as { id?: unknown })
-      return typeof first?.id === 'string' ? first.id : ''
+    if (Array.isArray(parsed)) {
+      return parsed.map((item) => {
+        const id = unwrapTrpcData(item)?.id
+        return typeof id === 'string' ? id : ''
+      })
+    }
+    if (parsed && typeof parsed === 'object') {
+      const batch = parsed as Record<string, unknown>
+      const keys = Object.keys(batch)
+        .filter((key) => /^\d+$/.test(key))
+        .sort((left, right) => Number(left) - Number(right))
+      if (keys.length) {
+        return keys.map((key) => {
+          const id = unwrapTrpcData(batch[key])?.id
+          return typeof id === 'string' ? id : ''
+        })
+      }
+      const id = unwrapTrpcData(parsed)?.id
+      return [typeof id === 'string' ? id : '']
     }
   } catch {
     // fall through
   }
-  return ''
+  return ['']
 }
+
+const procedureParts = (segments: string[]) =>
+  procedurePath(segments)
+    .split(',')
+    .map((part) => part.trim())
+    .filter(Boolean)
 
 type SendBatchInput = {
   projectId: string
@@ -70,20 +102,24 @@ const readSendBatchInput = (parsed: unknown): SendBatchInput => {
 }
 
 const mockOrProxy = async (req: Request, segments: string[]) => {
-  const procedure = procedurePath(segments)
+  const procedures = procedureParts(segments)
+  const procedure = procedures.join(',')
 
-  if (isCreateMockEnabled() && procedure === 'project.create') {
-    return new Response(mockCreateBatchResponse(), {
+  if (isCreateMockEnabled() && procedures.every((part) => part === 'project.create')) {
+    const rawBody = await req.text()
+    return new Response(mockCreateBatchResponse(rawBody), {
       status: 200,
       headers: { 'content-type': 'application/json' },
     })
   }
 
-  // Only fixture the e2e project id — real /p/:cuid must hit the API.
-  if (isGetMockEnabled() && procedure === 'project.get') {
-    const id = projectIdFromGetRequest(req)
-    if (!id || id === E2E_MOCK_PROJECT_ID) {
-      return new Response(mockGetBatchResponse(), {
+  // Fixture e2e project ids — real /p/:cuid must hit the API.
+  // httpBatchLink may coalesce StrictMode double-fetch as project.get,project.get.
+  if (isGetMockEnabled() && procedures.every((part) => part === 'project.get')) {
+    const ids = projectIdsFromGetRequest(req)
+    const fixtureIds = ids.map((id) => id || E2E_MOCK_PROJECT_ID)
+    if (fixtureIds.every((id) => id.startsWith('e2e-mock'))) {
+      return new Response(mockGetBatchResponse(...fixtureIds), {
         status: 200,
         headers: { 'content-type': 'application/json' },
       })
@@ -105,7 +141,7 @@ const mockOrProxy = async (req: Request, segments: string[]) => {
     init.body = rawBody
   }
 
-  if (isSendMockEnabled() && procedure === 'message.send') {
+  if (isSendMockEnabled() && procedures.every((part) => part === 'message.send')) {
     const parsed = rawBody ? (() => {
       try {
         return JSON.parse(rawBody) as unknown

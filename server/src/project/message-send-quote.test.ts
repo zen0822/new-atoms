@@ -47,8 +47,9 @@ describe('message-send-quote', () => {
       text: quoteText,
     })
     expect(project.messages[3]?.content).toBe(quoteAssistantContent(quoteText))
-    expect(project.files[0]?.content).toContain(quoteText)
-    expect(project.files[0]?.content).toContain('已按引用更新')
+    const html = project.files.find((file) => file.path === 'index.html')?.content ?? ''
+    expect(html).toContain(quoteText)
+    expect(html).toContain('data-quote="1"')
 
     const { project: again } = await caller.project.get({ id: created.id })
     expect(again.messages[2]?.quote).toEqual({

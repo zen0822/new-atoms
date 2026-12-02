@@ -1,20 +1,58 @@
-/** E2E contract mock project id. Only used when `ATOMS_USE_CREATE_MOCK=1`. */
+import {
+  buildExamProject,
+  detectExamKind,
+  examProjectIdForKind,
+} from '@/lib/exam-fixtures'
+
+/** Legacy e2e project id (direct /p navigation + default get fixture). */
 export const E2E_MOCK_PROJECT_ID = 'e2e-mock-project'
 
 export const isCreateMockEnabled = () => process.env.ATOMS_USE_CREATE_MOCK === '1'
 
-export const mockCreateBatchResponse = () =>
-  JSON.stringify([
+const unwrapTrpcData = (value: unknown): Record<string, unknown> | undefined => {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return undefined
+  }
+  const record = value as Record<string, unknown>
+  if (record.json && typeof record.json === 'object' && !Array.isArray(record.json)) {
+    return record.json as Record<string, unknown>
+  }
+  return record
+}
+
+const promptFromCreateBody = (rawBody: string | undefined): string => {
+  if (!rawBody) {
+    return ''
+  }
+  try {
+    const parsed = JSON.parse(rawBody) as unknown
+    if (Array.isArray(parsed)) {
+      const prompt = unwrapTrpcData(parsed[0])?.prompt
+      return typeof prompt === 'string' ? prompt : ''
+    }
+    if (parsed && typeof parsed === 'object') {
+      const record = parsed as Record<string, unknown>
+      const prompt =
+        unwrapTrpcData(record['0'])?.prompt ?? unwrapTrpcData(parsed)?.prompt
+      return typeof prompt === 'string' ? prompt : ''
+    }
+  } catch {
+    // fall through
+  }
+  return ''
+}
+
+export const mockCreateBatchResponse = (rawBody?: string) => {
+  const prompt = promptFromCreateBody(rawBody).trim() || '做一个计数器'
+  const kind = detectExamKind(prompt)
+  const project = buildExamProject(prompt, examProjectIdForKind(kind))
+  return JSON.stringify([
     {
       result: {
         data: {
-          project: {
-            id: E2E_MOCK_PROJECT_ID,
-            createdAt: new Date(0).toISOString(),
-            messages: [],
-            files: [],
-          },
+          project,
         },
       },
     },
   ])
+}

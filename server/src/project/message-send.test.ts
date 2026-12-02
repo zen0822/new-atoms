@@ -67,8 +67,14 @@ describe('message-send', () => {
     expect(project.messages[2]?.content).toBe(content)
     expect(project.messages[3]?.role).toBe('assistant')
     expect(project.messages[3]?.content).toBe(MOCK_ASSISTANT_CONTENT)
-    expect(project.files.some((file) => file.path === 'index.html')).toBe(true)
-    expect(project.files[0]?.content).toBe(MOCK_FILES[0]?.content)
+    expect(project.files.map((file) => file.path).sort()).toEqual(
+      MOCK_FILES.map((file) => file.path).sort(),
+    )
+    for (const expected of MOCK_FILES) {
+      expect(project.files.find((file) => file.path === expected.path)?.content).toBe(
+        expected.content,
+      )
+    }
 
     const lastChat = bodies.chat.at(-1) as {
       messages: Array<{ role: string; content: string }>
