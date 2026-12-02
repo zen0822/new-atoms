@@ -1,6 +1,6 @@
 import { initTRPC } from '@trpc/server'
 import { z } from 'zod'
-import { createProject, getProject } from '../project/service.js'
+import { createProject, getProject, sendMessage } from '../project/service.js'
 import type { AppContext } from './context.js'
 
 const t = initTRPC.context<AppContext>().create()
@@ -25,6 +25,19 @@ export const appRouter = t.router({
       )
       .query(async ({ ctx, input }) => {
         const project = await getProject(ctx.prisma, input.id)
+        return { project }
+      }),
+  }),
+  message: t.router({
+    send: t.procedure
+      .input(
+        z.object({
+          projectId: z.string().min(1),
+          content: z.string().trim().min(1),
+        }),
+      )
+      .mutation(async ({ ctx, input }) => {
+        const project = await sendMessage(ctx.prisma, ctx.llm, input)
         return { project }
       }),
   }),

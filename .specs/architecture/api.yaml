@@ -23,7 +23,7 @@ procedures:
   message.send:
     input:
       projectId: string
-      content: string # 非空
+      content: string # 非空（trim 后 min 1）；空/空白 → BAD_REQUEST
       quote:
         optional: true
         fields:
@@ -31,8 +31,14 @@ procedures:
           text: string
     output:
       project: Project
+    errors:
+      - BAD_REQUEST
+      - NOT_FOUND
+      - LLM_FAILED
     notes:
-      - 复用 create 同一管道；quote 落在用户 Message（atoms-0005 / 0007）
+      - atoms-0005：不含 quote；复用 create 同一 runGenerationPipeline
+      - 先确认 project 存在并追加用户 Message；chat 带全量上下文；files 带当前文件 + instruction=content；再 upsert
+      - quote 字段由 atoms-0007 落地
 
 models:
   Project:

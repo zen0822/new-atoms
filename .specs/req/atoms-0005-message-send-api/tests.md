@@ -33,7 +33,7 @@
 
 - **type**：api-live  
 - **covers**：["AC-002","AC-004"]  
-- **command**：本机 create → send → get（路径实现后写死）  
+- **command**：`cd server && rushx mock:llm`（:4010）与 `cd server && rushx dev`（:4000）；再对本机 tRPC `project.create` → `message.send` → `project.get` 探活  
 - **Given**：server + mock 存活  
 - **When**：探活  
 - **Then**：新消息与文件可见  
@@ -42,4 +42,7 @@
 
 | 日期 | 范围 | 结果 |
 | --- | --- | --- |
-| （未跑） |  |  |
+| 2026-12-02 | unit TEST-001 `cd server && rushx test -- message-send` | pass |
+| 2026-12-02 | unit TEST-002 `cd server && rushx test -- message-send-get-no-replay` | pass |
+| 2026-12-02 | unit TEST-003 `cd server && rushx test -- message-send-not-found` | pass |
+| 2026-12-02 | api-live TEST-004：`mock:llm` :4010 + `rushx start` :4000；POST `/project.create` → `/message.send` → GET `/project.get` | pass（messages=4 + `index.html`） |

@@ -1,5 +1,7 @@
 # Requirements：atoms-0001-project-create-api
 
+status: delivered
+
 ## 本 spec 类型与测试约定
 
 - **类型**：**API**
@@ -23,12 +25,12 @@
 
 ## 验收标准（Acceptance Criteria）
 
-- [ ] AC-001：`create` 拒绝空 prompt  
-- [ ] AC-002：`create` 成功后库中有 Project、至少一条 user Message、一条 assistant Message、至少一文件（如 `index.html`）  
-- [ ] AC-003：`create` 依次调用 chat mock 与 files mock；结果写入真库  
-- [ ] AC-004：`get` 返回与库一致的 messages 与 files  
-- [ ] AC-005：`get` 未知 id → NOT_FOUND  
-- [ ] AC-006：模型出站失败时，已写入的用户消息仍可查或错误可区分（不出现「页面成功、库无用户句」）  
+- [x] AC-001：`create` 拒绝空 prompt  
+- [x] AC-002：`create` 成功后库中有 Project、至少一条 user Message、一条 assistant Message、至少一文件（如 `index.html`）  
+- [x] AC-003：`create` 依次调用 chat mock 与 files mock；结果写入真库  
+- [x] AC-004：`get` 返回与库一致的 messages 与 files  
+- [x] AC-005：`get` 未知 id → NOT_FOUND  
+- [x] AC-006：模型出站失败时，已写入的用户消息仍可查或错误可区分（不出现「页面成功、库无用户句」）  
 
 ## 影响范围（Impact）
 

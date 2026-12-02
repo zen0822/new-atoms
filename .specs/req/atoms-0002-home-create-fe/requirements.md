@@ -1,5 +1,7 @@
 # Requirements：atoms-0002-home-create-fe
 
+status: delivered
+
 ## 本 spec 类型与测试约定
 
 - **类型**：**FE**
@@ -42,10 +44,10 @@ flowchart LR
 
 ## 验收标准（Acceptance Criteria）
 
-- [ ] AC-001：空 prompt 无法提交（按钮禁用或校验提示）  
-- [ ] AC-002：非空提交后调用 create（真 API 或约定开关下的契约 mock）  
-- [ ] AC-003：成功后路由为 `/p/:id`，id 来自 create 返回  
-- [ ] AC-004：create 失败时有可见错误，不进入空白工作区  
+- [x] AC-001：空 prompt 无法提交（按钮禁用或校验提示）  
+- [x] AC-002：非空提交后调用 create（真 API 或约定开关下的契约 mock）  
+- [x] AC-003：成功后路由为 `/p/:id`，id 来自 create 返回  
+- [x] AC-004：create 失败时有可见错误，不进入空白工作区  
 
 ## 影响范围（Impact）
 

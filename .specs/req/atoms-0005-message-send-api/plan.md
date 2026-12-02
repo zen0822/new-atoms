@@ -15,11 +15,11 @@
 
 ## 任务拆解（Tasks）
 
-- [ ] T-001：抽取 shared pipeline（DoD：create 仍绿）  
-- [ ] T-002：实现 `message.send`（DoD：AC-001–003）  
-- [ ] T-003：get 刷新无重放（DoD：AC-004）  
-- [ ] T-004：NOT_FOUND（DoD：AC-005）  
-- [ ] T-005：更新 api.yaml  
+- [x] T-001：抽取 shared pipeline（DoD：create 仍绿）  
+- [x] T-002：实现 `message.send`（DoD：AC-001–003）  
+- [x] T-003：get 刷新无重放（DoD：AC-004）  
+- [x] T-004：NOT_FOUND（DoD：AC-005）  
+- [x] T-005：更新 api.yaml  
 
 ## 风险与回滚
 

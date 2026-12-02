@@ -22,7 +22,7 @@ disable-model-invocation: true
 - **verify**（及 feature 收尾进 verify）：只跑该 req `tests.md` 里每条 TEST 的 `command`。没有 `command` 标未跑。禁止为验收另写复现、另开工作区翻 `node_modules`。
 - **bugfix**：以现象与运行时证据为准；有 `spec-id` 则挂上并跑相关 `command`。详见 `playbooks/bugfix.md`。
 - 没说提交 / 开 PR / 合并 / 部署就不要做。
-- 用户说收尾、结案、可以合了 → `playbooks/close.md`。
+- 用户说收尾、结案、可以合了（含「测试过了，准备合并」「提交并创建 PR 合并」）→ **先** `playbooks/close.md`（勾 AC / tasks / roadmap / context），再谈 commit / PR；禁止只合代码不收尾规划文件。
 
 ## Autonomy
 
@@ -55,4 +55,5 @@ disable-model-invocation: true
 /astack bugfix …
 /astack verify
 /astack review
+/astack close
 ```

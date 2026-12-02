@@ -17,7 +17,7 @@ Rush 三包壳 + astack / VS Code / tsconfig / commitlint；Docker 只跑 Next �
 - [x] T-005：`rush update` / `rush build` 冒烟  
 - [x] T-006：astack + `.vscode` + `tsconfig.base` + commitlint  
 - [x] T-007：`docker/atoms` + `deploy-atoms.yml`  
-- [ ] T-008：配置 Secrets、触发部署、确认域名或 :3010 通（DoD：AC-009/010）  
+- [x] T-008：配置 Secrets、触发部署、确认域名或 :3010 通（DoD：AC-009/010）  
 
 ## 风险与回滚
 

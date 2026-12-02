@@ -24,5 +24,5 @@ const server = createServer((req, res) => {
 
 server.listen(port, () => {
   console.log(`@atoms/server listening on http://127.0.0.1:${port}`)
-  console.log('GET /health · tRPC /project.create · /project.get')
+  console.log('GET /health · tRPC /project.create · /project.get · /message.send')
 })

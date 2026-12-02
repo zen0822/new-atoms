@@ -17,6 +17,16 @@ export type ProjectBundle = {
   }>
 }
 
+type ChatMessage = {
+  role: 'user' | 'assistant'
+  content: string
+}
+
+type ProjectFileSnapshot = {
+  path: string
+  content: string
+}
+
 function toBundle(project: {
   id: string
   createdAt: Date
@@ -71,6 +81,63 @@ function asLlmFailed(cause: unknown): TRPCError {
   })
 }
 
+/** Shared create/send pipeline: chat → assistant message → files upsert. */
+async function runGenerationPipeline(
+  prisma: PrismaClient,
+  llm: LlmClient,
+  projectId: string,
+  input: {
+    chatMessages: ChatMessage[]
+    instruction: string
+    files: ProjectFileSnapshot[]
+  },
+): Promise<void> {
+  let assistantContent: string
+  try {
+    const chat = await llm.chatCompletions({
+      messages: input.chatMessages,
+    })
+    assistantContent = chat.content
+  } catch (cause) {
+    throw asLlmFailed(cause)
+  }
+
+  await prisma.message.create({
+    data: {
+      projectId,
+      role: 'assistant',
+      content: assistantContent,
+    },
+  })
+
+  try {
+    const generated = await llm.generateFiles({
+      instruction: input.instruction,
+      files: input.files,
+    })
+    for (const file of generated.files) {
+      await prisma.projectFile.upsert({
+        where: {
+          projectId_path: {
+            projectId,
+            path: file.path,
+          },
+        },
+        create: {
+          projectId,
+          path: file.path,
+          content: file.content,
+        },
+        update: {
+          content: file.content,
+        },
+      })
+    }
+  } catch (cause) {
+    throw asLlmFailed(cause)
+  }
+}
+
 export async function createProject(
   prisma: PrismaClient,
   llm: LlmClient,
@@ -88,50 +155,58 @@ export async function createProject(
     return created
   })
 
-  let assistantContent: string
-  try {
-    const chat = await llm.chatCompletions({
-      messages: [{ role: 'user', content: prompt }],
-    })
-    assistantContent = chat.content
-  } catch (cause) {
-    throw asLlmFailed(cause)
+  await runGenerationPipeline(prisma, llm, project.id, {
+    chatMessages: [{ role: 'user', content: prompt }],
+    instruction: prompt,
+    files: [],
+  })
+
+  return getProject(prisma, project.id)
+}
+
+export async function sendMessage(
+  prisma: PrismaClient,
+  llm: LlmClient,
+  input: { projectId: string; content: string },
+): Promise<ProjectBundle> {
+  const existing = await prisma.project.findUnique({
+    where: { id: input.projectId },
+    include: {
+      messages: { orderBy: { createdAt: 'asc' } },
+      files: { orderBy: { path: 'asc' } },
+    },
+  })
+
+  if (!existing) {
+    throw new TRPCError({ code: 'NOT_FOUND', message: 'NOT_FOUND' })
   }
 
   await prisma.message.create({
     data: {
-      projectId: project.id,
-      role: 'assistant',
-      content: assistantContent,
+      projectId: input.projectId,
+      role: 'user',
+      content: input.content,
     },
   })
 
-  try {
-    const generated = await llm.generateFiles({
-      instruction: prompt,
-      files: [],
-    })
-    for (const file of generated.files) {
-      await prisma.projectFile.upsert({
-        where: {
-          projectId_path: {
-            projectId: project.id,
-            path: file.path,
-          },
-        },
-        create: {
-          projectId: project.id,
-          path: file.path,
-          content: file.content,
-        },
-        update: {
-          content: file.content,
-        },
-      })
-    }
-  } catch (cause) {
-    throw asLlmFailed(cause)
-  }
+  const chatMessages: ChatMessage[] = [
+    ...existing.messages.map((message) => ({
+      role: message.role,
+      content: message.content,
+    })),
+    { role: 'user', content: input.content },
+  ]
 
-  return getProject(prisma, project.id)
+  const files: ProjectFileSnapshot[] = existing.files.map((file) => ({
+    path: file.path,
+    content: file.content,
+  }))
+
+  await runGenerationPipeline(prisma, llm, input.projectId, {
+    chatMessages,
+    instruction: input.content,
+    files,
+  })
+
+  return getProject(prisma, input.projectId)
 }
