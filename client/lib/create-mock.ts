@@ -45,7 +45,13 @@ const promptFromCreateBody = (rawBody: string | undefined): string => {
 export const mockCreateBatchResponse = (rawBody?: string) => {
   const prompt = promptFromCreateBody(rawBody).trim() || '做一个计数器'
   const kind = detectExamKind(prompt)
-  const project = buildExamProject(prompt, examProjectIdForKind(kind))
+  const full = buildExamProject(prompt, examProjectIdForKind(kind))
+  // Match server fast-create: user message only; workspace get/generate fills the rest.
+  const project = {
+    ...full,
+    messages: full.messages.filter((message) => message.role === 'user'),
+    files: [] as typeof full.files,
+  }
   return JSON.stringify([
     {
       result: {

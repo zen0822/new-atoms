@@ -1,5 +1,6 @@
 import { E2E_MOCK_PROJECT_ID, isCreateMockEnabled, mockCreateBatchResponse } from '@/lib/create-mock'
 import { isGetMockEnabled, mockGetBatchResponse } from '@/lib/get-mock'
+import { isListMockEnabled, mockListBatchResponse } from '@/lib/list-mock'
 import { isSendMockEnabled, mockSendBatchResponse } from '@/lib/send-mock'
 import type { MessageQuote } from '@/lib/trpc'
 
@@ -108,6 +109,13 @@ const mockOrProxy = async (req: Request, segments: string[]) => {
   if (isCreateMockEnabled() && procedures.every((part) => part === 'project.create')) {
     const rawBody = await req.text()
     return new Response(mockCreateBatchResponse(rawBody), {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    })
+  }
+
+  if (isListMockEnabled() && procedures.every((part) => part === 'project.list')) {
+    return new Response(mockListBatchResponse(), {
       status: 200,
       headers: { 'content-type': 'application/json' },
     })

@@ -1,7 +1,8 @@
-# 部署 atoms 客户端 + API + LLM mock 到 VPS。
-# 容器：atoms（Next :3000→宿主机 3010）、atoms-api（tRPC :4000）、atoms-llm（mock :4010）。
-# Secrets 与 kun 同名：DOCKER_USERNAME / DOCKER_TOKEN /
-# SERVER_BAIZE_HOST / SERVER_BAIZE_USERNAME / SERVER_BAIZE_KEY
+# 部署 atoms 客户端 + API 到 VPS。
+# 容器：atoms（Next :3000→宿主机 3010）、atoms-api（tRPC :4000，直连百炼）。
+# Secrets：DOCKER_USERNAME / DOCKER_TOKEN /
+# SERVER_BAIZE_HOST / SERVER_BAIZE_USERNAME / SERVER_BAIZE_KEY /
+# BAILIAN_API_KEY（写入 VPS /atoms/.env）
 name: deploy-atoms
 
 on:
@@ -79,7 +80,13 @@ jobs:
       - name: Upload compose, migrate, start
         env:
           ATOMS_IMAGE_TAG: ${{ steps.image.outputs.tag }}
+          BAILIAN_API_KEY: ${{ secrets.BAILIAN_API_KEY }}
         run: |
+          if [ -z "${BAILIAN_API_KEY}" ]; then
+            echo "BAILIAN_API_KEY secret is empty" >&2
+            exit 1
+          fi
+
           ssh -o StrictHostKeyChecking=no \
             ${{ secrets.SERVER_BAIZE_USERNAME }}@${{ secrets.SERVER_BAIZE_HOST }} \
             'mkdir -p /atoms /var/lock'
@@ -88,17 +95,30 @@ jobs:
               -e "s|zen0822/atoms-api:latest|zen0822/atoms-api:${ATOMS_IMAGE_TAG}|g" \
             docker/atoms/docker-compose.yml > /tmp/atoms-docker-compose.yml
 
+          umask 077
+          cat > /tmp/atoms.env <<EOF
+          BAILIAN_API_KEY=${BAILIAN_API_KEY}
+          BAILIAN_DEFAULT_MODEL=deepseek-v4.1-flash
+          EOF
+          # strip leading spaces from heredoc indent
+          sed -i 's/^[[:space:]]*//' /tmp/atoms.env
+
           scp -o StrictHostKeyChecking=no \
             /tmp/atoms-docker-compose.yml \
             ${{ secrets.SERVER_BAIZE_USERNAME }}@${{ secrets.SERVER_BAIZE_HOST }}:/atoms/docker-compose.yml
 
+          scp -o StrictHostKeyChecking=no \
+            /tmp/atoms.env \
+            ${{ secrets.SERVER_BAIZE_USERNAME }}@${{ secrets.SERVER_BAIZE_HOST }}:/atoms/.env
+
           ssh -o StrictHostKeyChecking=no \
             ${{ secrets.SERVER_BAIZE_USERNAME }}@${{ secrets.SERVER_BAIZE_HOST }} \
             "LOCK=/var/lock/atoms-deploy.lock; flock -w 1800 \"\$LOCK\" sh -c \"
+              chmod 600 /atoms/.env
               docker network inspect kun_net >/dev/null
               cd /atoms
-              docker compose -p atoms pull
-              docker compose -p atoms up -d --force-recreate atoms-llm atoms-api atoms
-              docker compose -p atoms exec -T atoms-api npx prisma migrate deploy
+              docker compose --env-file /atoms/.env -p atoms pull
+              docker compose --env-file /atoms/.env -p atoms up -d --force-recreate --remove-orphans atoms-api atoms
+              docker compose --env-file /atoms/.env -p atoms exec -T atoms-api npx prisma migrate deploy
               docker image prune -f
             \""

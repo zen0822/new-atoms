@@ -1,7 +1,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
-import { createCaller, createMockLlm, deleteProject } from '../test/helpers.js'
+import { createCaller, createMockLlm, createReadyProject, deleteProject } from '../test/helpers.js'
 
 describe('message-send-quote-invalid', () => {
   const prisma = new PrismaClient()
@@ -22,7 +22,7 @@ describe('message-send-quote-invalid', () => {
   it('rejects empty quote text and unknown messageId', async () => {
     const { llm, counts } = createMockLlm()
     const caller = createCaller(prisma, llm)
-    const { project } = await caller.project.create({ prompt: '做一个计数器' })
+    const project = await createReadyProject(caller, '做一个计数器')
     createdIds.push(project.id)
     counts.chat = 0
     counts.files = 0

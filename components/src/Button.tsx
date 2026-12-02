@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes, FC } from 'react'
 
 import { cx } from './cx'
 
-type ButtonVariant = 'primary' | 'icon' | 'ghost' | 'default'
+type ButtonVariant = 'primary' | 'icon' | 'ghost' | 'default' | 'fill'
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: ButtonVariant
@@ -16,6 +16,8 @@ const variantClass: Record<ButtonVariant, string> = {
     'rounded-md border-0 bg-transparent px-2 py-1 text-xs text-[#8b909c] hover:bg-[#12141a] hover:text-[#eceef2] disabled:cursor-not-allowed disabled:opacity-45',
   default:
     'rounded-lg border border-[#2a2e38] bg-[#1a1d26] px-3 py-1.5 text-[#eceef2] hover:border-[#7c93ff] disabled:cursor-not-allowed disabled:opacity-45',
+  fill:
+    'rounded-lg border border-transparent bg-[#1a1d26] px-3 py-2 text-[#eceef2] hover:bg-[#222632] disabled:cursor-not-allowed disabled:opacity-45',
 }
 
 const Button: FC<ButtonProps> = ({

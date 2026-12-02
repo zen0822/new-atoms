@@ -32,12 +32,22 @@ export type Project = {
   files: ProjectFile[]
 }
 
+export type ProjectListItem = {
+  id: string
+  createdAt: string
+  title: string
+}
+
 type CreateResult = {
   project: { id: string }
 }
 
 type GetResult = {
   project: Project
+}
+
+type ListResult = {
+  projects: ProjectListItem[]
 }
 
 type SendResult = {
@@ -51,6 +61,12 @@ type AtomsTrpc = {
     }
     get: {
       query: (input: { id: string }) => Promise<GetResult>
+    }
+    generate: {
+      mutate: (input: { id: string }) => Promise<GetResult>
+    }
+    list: {
+      query: () => Promise<ListResult>
     }
   }
   message: {
@@ -72,6 +88,11 @@ export const createProject = (prompt: string) =>
   trpc.project.create.mutate({ prompt })
 
 export const getProject = (id: string) => trpc.project.get.query({ id })
+
+export const generateProject = (id: string) =>
+  trpc.project.generate.mutate({ id })
+
+export const listProjects = () => trpc.project.list.query()
 
 export const sendMessage = (
   projectId: string,

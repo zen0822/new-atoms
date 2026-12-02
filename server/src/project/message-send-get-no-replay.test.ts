@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { PrismaClient } from '@prisma/client'
-import { createCaller, createMockLlm, deleteProject } from '../test/helpers.js'
+import { createCaller, createMockLlm, createReadyProject, deleteProject } from '../test/helpers.js'
 
 describe('message-send-get-no-replay', () => {
   const prisma = new PrismaClient()
@@ -21,7 +21,7 @@ describe('message-send-get-no-replay', () => {
   it('get after send does not call LLM again', async () => {
     const { llm, counts } = createMockLlm()
     const caller = createCaller(prisma, llm)
-    const { project: created } = await caller.project.create({ prompt: '做一个计数器' })
+    const created = await createReadyProject(caller, '做一个计数器')
     createdIds.push(created.id)
 
     const { project: afterSend } = await caller.message.send({

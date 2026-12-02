@@ -36,7 +36,6 @@ jobs:
           --health-retries=30
     env:
       DATABASE_URL: mysql://root:root@127.0.0.1:3306/atoms
-      LLM_BASE_URL: http://127.0.0.1:4010
       TZ: Asia/Shanghai
     steps:
       - uses: actions/checkout@v4

@@ -1,5 +1,7 @@
-# atoms 客户端 + API + LLM mock。须已存在外部网络 kun_net。
+# atoms 客户端 + API。须已存在外部网络 kun_net。
 # MySQL 复用平台 kun_mysql，库名 atoms。
+# 生产：deploy 写入 /atoms/.env（含 BAILIAN_API_KEY），并用
+#   docker compose --env-file /atoms/.env -p atoms up -d ...
 
 services:
   atoms:
@@ -8,7 +10,6 @@ services:
     environment:
       - PORT=3000
       - HOSTNAME=0.0.0.0
-      # Next /api 反代到同网络的 atoms-api（容器内 127.0.0.1:4000 无监听）
       - ATOMS_API_PROXY=http://atoms-api:4000
     networks:
       - kun_net
@@ -24,23 +25,13 @@ services:
     environment:
       - PORT=4000
       - DATABASE_URL=mysql://root:baize-admin-9478@kun_mysql:3306/atoms
-      - LLM_BASE_URL=http://atoms-llm:4010
+      - BAILIAN_API_KEY=${BAILIAN_API_KEY}
+      - BAILIAN_DEFAULT_MODEL=${BAILIAN_DEFAULT_MODEL:-deepseek-v4.1-flash}
+      - BAILIAN_API_BASE=${BAILIAN_API_BASE:-}
     networks:
       - kun_net
     ports:
       - 4011:4000
-    restart: unless-stopped
-    depends_on:
-      - atoms-llm
-
-  atoms-llm:
-    container_name: atoms-llm
-    image: zen0822/atoms-api:latest
-    command: ['npx', 'tsx', 'src/llm/mock-server.ts']
-    environment:
-      - LLM_MOCK_PORT=4010
-    networks:
-      - kun_net
     restart: unless-stopped
 
 networks:

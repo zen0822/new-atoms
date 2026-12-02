@@ -1,0 +1,109 @@
+.root {
+  height: 100vh;
+  max-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #0b0c0f;
+  color: #f2f3f5;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 10px;
+  border-bottom: 1px solid #2c3038;
+  background: #12141a;
+  flex-shrink: 0;
+}
+
+.menuButton {
+  width: 40px;
+  height: 40px;
+  display: inline-grid;
+  place-items: center;
+  color: #eceef2 !important;
+  font-size: 1.25rem;
+}
+
+.menuIcon {
+  line-height: 1;
+}
+
+.brand {
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.newWorkspace {
+  width: 100%;
+  margin: 0 0 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.newWorkspaceIcon {
+  flex-shrink: 0;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.item {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: transparent;
+  color: #e8eaef;
+  cursor: pointer;
+  font: inherit;
+}
+
+.item:hover {
+  background: #1a1d26;
+}
+
+.itemActive {
+  background: rgba(124, 147, 255, 0.16);
+  color: #fff;
+}
+
+.itemTitle {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.drawerHint,
+.drawerError {
+  margin: 8px 12px;
+  font-size: 0.85rem;
+  color: #8b909c;
+}
+
+.drawerError {
+  color: #f0a8a8;
+}
